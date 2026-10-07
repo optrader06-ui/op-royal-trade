@@ -1,826 +1,1813 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>OP ROYAL TRADE</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>OP ROYAL XAUUSD LIVE</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:12px;background:#071018;color:#fff;font-family:Arial,sans-serif}
-h1{text-align:center;color:#f5c542;font-size:23px;margin:5px 0}
-.sub{text-align:center;color:#9aa7b2;font-size:12px;margin-bottom:14px}
-.card{background:#0d1822;border:1px solid #263746;border-radius:12px;padding:13px;margin-bottom:11px}
-.title{color:#f5c542;font-size:15px;font-weight:bold;margin-bottom:9px}
-.price{text-align:center;font-size:31px;font-weight:bold;margin:8px 0 12px}
-.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #1d2b36;font-size:13px}
-.row:last-child{border-bottom:0}
-.value{font-weight:bold;text-align:right}
-.green{color:#36d98b}.red{color:#ff5b5b}.yellow{color:#f5c542}.blue{color:#55b7ff}.gray{color:#9aa7b2}
-.setup{background:#101e29;padding:9px;margin:5px 0;border-radius:8px;font-size:13px}
-.tf{font-size:10px;background:#162633;padding:3px 6px;border-radius:5px;color:#55b7ff}
-.small{font-size:11px;line-height:1.5;color:#8d9aa5}
-button{width:100%;border:0;border-radius:9px;padding:12px;background:#f5c542;color:#071018;font-weight:bold;font-size:14px}
-.signal{font-size:22px!important}
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:#071018;
+  color:#eaf2f7;
+  font-family:Arial,sans-serif;
+}
+
+header{
+  padding:14px 16px;
+  background:#0b1720;
+  border-bottom:1px solid #20313d;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+h1{
+  font-size:18px;
+  margin:0;
+}
+
+.sub{
+  font-size:11px;
+  color:#8194a1;
+  margin-top:4px;
+}
+
+.wrap{
+  max-width:1100px;
+  margin:auto;
+  padding:12px;
+}
+
+.top{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:10px;
+}
+
+.card{
+  background:#0d1a23;
+  border:1px solid #20313d;
+  border-radius:14px;
+  padding:13px;
+}
+
+.muted{
+  color:#8295a2;
+  font-size:12px;
+}
+
+.price{
+  font-size:30px;
+  font-weight:800;
+  margin-top:5px;
+}
+
+.signal{
+  text-align:center;
+  font-size:28px;
+  font-weight:900;
+  padding:18px;
+  border-radius:14px;
+  margin:10px 0;
+  background:#17242c;
+}
+
+.buy{
+  background:#063d29!important;
+  color:#37f09c;
+}
+
+.sell{
+  background:#4b1015!important;
+  color:#ff6370;
+}
+
+.wait{
+  background:#4a3b08!important;
+  color:#ffd84d;
+}
+
+.green{
+  color:#39ef9d;
+}
+
+.red{
+  color:#ff6370;
+}
+
+.yellow{
+  color:#ffd84d;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:1.6fr 1fr;
+  gap:10px;
+}
+
+.chart{
+  height:410px;
+  position:relative;
+  overflow:hidden;
+}
+
+canvas{
+  width:100%;
+  height:100%;
+  background:#08131b;
+  border-radius:10px;
+}
+
+.rows{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+
+.row{
+  padding:10px;
+  background:#09151d;
+  border-radius:9px;
+  border:1px solid #1c2c35;
+}
+
+.v{
+  font-weight:700;
+  margin-top:4px;
+}
+
+.plan{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:7px;
+  margin-top:8px;
+}
+
+.p{
+  background:#09151d;
+  padding:9px;
+  border-radius:9px;
+  text-align:center;
+}
+
+.p b{
+  display:block;
+  margin-top:4px;
+}
+
+.controls{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:10px 0;
+}
+
+.controls button,
+.controls input{
+  background:#0d1a23;
+  color:#fff;
+  border:1px solid #29404d;
+  border-radius:9px;
+  padding:9px 11px;
+}
+
+button{
+  cursor:pointer;
+}
+
+.status{
+  font-size:12px;
+  margin-top:8px;
+}
+
+.foot{
+  font-size:11px;
+  color:#738894;
+  text-align:center;
+  padding:14px;
+}
+
+@media(max-width:760px){
+
+  .top,
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  .chart{
+    height:300px;
+  }
+
+  .plan{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+  header{
+    align-items:flex-start;
+  }
+}
 </style>
 </head>
 
 <body>
 
-<h1>⚡ OP ROYAL TRADE</h1>
-<div class="sub">XAU/USD • Liquidity → Sweep → MSS → Displacement → Entry</div>
+<header>
 
-<div class="card">
-<div class="price" id="price">WAITING</div>
+<div>
+<h1>👑 OP ROYAL XAUUSD</h1>
 
-<div class="row"><span>Market</span><span class="value blue">XAU/USD</span></div>
-<div class="row"><span>Timeframe</span><span class="value blue">15 MIN</span></div>
-<div class="row"><span>Data</span><span id="dataStatus" class="value yellow">WAITING</span></div>
-<div class="row"><span>Engine</span><span id="engineStatus" class="value yellow">STARTING</span></div>
-<div class="row"><span>Last Update</span><span id="lastUpdate" class="value gray">--</span></div>
+<div class="sub">
+LIVE LIQUIDITY • SWEEP • MSS • FVG • OB
 </div>
 
-<div class="card">
-<div class="title">🎯 OP ROYAL Setup</div>
-<div class="setup">1️⃣ Liquidity → <span id="s1" class="yellow">WAITING</span></div>
-<div class="setup">2️⃣ Sweep → <span id="s2" class="yellow">WAITING</span></div>
-<div class="setup">3️⃣ MSS → <span id="s3" class="yellow">WAITING</span></div>
-<div class="setup">4️⃣ Displacement → <span id="s4" class="yellow">WAITING</span></div>
-<div class="setup">5️⃣ Big Player Proxy → <span id="s5" class="yellow">WAITING</span></div>
-<div class="setup">6️⃣ Trade Setup → <span id="s6" class="yellow">WAITING</span></div>
 </div>
 
-<div class="card">
-<div class="title">💧 Liquidity Levels</div>
-<div class="row"><span>15M <span class="tf">Previous</span></span><span id="l15" class="value gray">WAITING</span></div>
-<div class="row"><span>30M <span class="tf">Previous</span></span><span id="l30" class="value gray">WAITING</span></div>
-<div class="row"><span>1H <span class="tf">Previous</span></span><span id="l60" class="value gray">WAITING</span></div>
-<div class="row"><span>4H <span class="tf">Previous</span></span><span id="l240" class="value gray">WAITING</span></div>
-<div class="row"><span>1D <span class="tf">Previous</span></span><span id="l1440" class="value gray">WAITING</span></div>
+<div id="conn" class="yellow">
+● OFFLINE
 </div>
 
-<div class="card">
-<div class="title">📌 Key Liquidity</div>
-<div class="row"><span>PDH</span><span id="pdh" class="value blue">WAITING</span></div>
-<div class="row"><span>PDL</span><span id="pdl" class="value blue">WAITING</span></div>
-<div class="row"><span>Current Price</span><span id="currentPrice" class="value green">WAITING</span></div>
+</header>
+
+
+<div class="wrap">
+
+
+<div class="controls">
+
+<input
+id="api"
+type="password"
+placeholder="Twelve Data API key"
+>
+
+<button onclick="saveKey()">
+SAVE KEY
+</button>
+
+<button onclick="connect()">
+CONNECT LIVE
+</button>
+
+<button onclick="loadHistory()">
+REFRESH CANDLES
+</button>
+
 </div>
 
-<div class="card">
-<div class="title">💧 Liquidity Sweep</div>
-<div class="row"><span>Status</span><span id="sweepStatus" class="value yellow">WAITING</span></div>
-<div class="row"><span>Timeframe</span><span id="sweepTF" class="value yellow">WAITING</span></div>
-<div class="row"><span>Direction</span><span id="sweepDir" class="value yellow">WAITING</span></div>
-<div class="row"><span>Swept Level</span><span id="sweepLevel" class="value yellow">WAITING</span></div>
-<div class="row"><span>Sweep Candle</span><span id="sweepTime" class="value gray">WAITING</span></div>
-</div>
+
+<div class="top">
+
 
 <div class="card">
-<div class="title">📈 Market Structure Shift</div>
-<div class="row"><span>MSS</span><span id="mss" class="value yellow">WAITING</span></div>
-<div class="row"><span>Direction</span><span id="mssDir" class="value yellow">WAITING</span></div>
-<div class="row"><span>MSS Candle</span><span id="mssTime" class="value gray">WAITING</span></div>
-<div class="row"><span>Broken Structure</span><span id="mssLevel" class="value blue">WAITING</span></div>
+
+<div class="muted">
+XAU/USD LIVE PRICE
 </div>
 
-<div class="card">
-<div class="title">⚡ Displacement</div>
-<div class="row"><span>Status</span><span id="disp" class="value yellow">WAITING</span></div>
-<div class="row"><span>Body Strength</span><span id="bodyStrength" class="value gray">WAITING</span></div>
-<div class="row"><span>Direction</span><span id="dispDir" class="value yellow">WAITING</span></div>
+<div id="price" class="price">
+—
 </div>
 
-<div class="card">
-<div class="title">🐋 Big Player Proxy</div>
-<div class="row"><span>Confirmation</span><span id="big" class="value yellow">WAITING</span></div>
-<div class="row"><span>Direction</span><span id="bigDir" class="value yellow">WAITING</span></div>
-<div class="small">Proxy = Sweep + MSS + Displacement. It does not identify actual institutional orders.</div>
+<div id="tick" class="muted">
+Waiting for feed…
 </div>
 
+</div>
+
+
 <div class="card">
-<div class="title">💰 TRADE SETUP</div>
+
+<div class="muted">
+5M ENGINE
+</div>
+
+<div id="engine" class="v">
+WAITING
+</div>
+
+<div id="bar" class="muted">
+No candle data
+</div>
+
+</div>
+
+
+<div class="card">
+
+<div class="muted">
+NEWS FILTER
+</div>
+
+<div id="news" class="v yellow">
+MANUAL / WAIT
+</div>
+
+<div class="muted">
+No economic-news API connected.
+</div>
+
+</div>
+
+</div>
+
+
+<div id="signal" class="signal wait">
+🟡 WAIT
+</div>
+
+
+<div class="grid">
+
+
+<div class="card chart">
+
+<canvas id="chart"></canvas>
+
+</div>
+
+
+<div class="card">
+
+
+<div class="rows">
+
 
 <div class="row">
-<span>Signal</span>
-<span id="signal" class="value yellow signal">NO ACTIVE SIGNAL</span>
+
+<div class="muted">
+PDH
 </div>
+
+<div id="pdh" class="v">
+—
+</div>
+
+</div>
+
 
 <div class="row">
-<span>Entry</span>
-<span id="entry" class="value yellow">WAITING</span>
+
+<div class="muted">
+PDL
 </div>
+
+<div id="pdl" class="v">
+—
+</div>
+
+</div>
+
 
 <div class="row">
-<span>Stop Loss</span>
-<span id="sl" class="value red">WAITING</span>
+
+<div class="muted">
+ASIAN HIGH
 </div>
+
+<div id="ah" class="v">
+—
+</div>
+
+</div>
+
 
 <div class="row">
-<span>Take Profit</span>
-<span id="tp" class="value green">WAITING</span>
+
+<div class="muted">
+ASIAN LOW
 </div>
+
+<div id="al" class="v">
+—
+</div>
+
+</div>
+
 
 <div class="row">
-<span>Risk : Reward</span>
-<span class="value blue">1 : 2</span>
-</div>
+
+<div class="muted">
+SWING HIGH
 </div>
 
-<div class="card">
-<div class="title">🔔 Notifications</div>
+<div id="sh" class="v">
+—
+</div>
+
+</div>
+
 
 <div class="row">
-<span>Liquidity Sweep</span>
-<input type="checkbox" id="sweepAlert">
+
+<div class="muted">
+SWING LOW
 </div>
+
+<div id="slv" class="v">
+—
+</div>
+
+</div>
+
 
 <div class="row">
-<span>Big Player Entry</span>
-<input type="checkbox" id="entryAlert">
+
+<div class="muted">
+SWEEP
 </div>
 
-<button onclick="enableNotifications()">ENABLE NOTIFICATIONS</button>
-
-<div id="notificationStatus" class="small">
-Notification permission not requested.
-</div>
+<div id="sweep" class="v yellow">
+WAIT
 </div>
 
-<div class="card">
-<div class="title">📝 System Log</div>
-<div id="log" class="small">Starting engine...</div>
 </div>
+
+
+<div class="row">
+
+<div class="muted">
+VOLUME
+</div>
+
+<div id="volume" class="v yellow">
+NORMAL
+</div>
+
+</div>
+
+
+<div class="row">
+
+<div class="muted">
+MSS
+</div>
+
+<div id="mss" class="v yellow">
+WAIT
+</div>
+
+</div>
+
+
+<div class="row">
+
+<div class="muted">
+FVG / OB
+</div>
+
+<div id="ob" class="v yellow">
+WAIT
+</div>
+
+</div>
+
+
+</div>
+
+
+<div class="plan">
+
+
+<div class="p">
+ENTRY
+<b id="entry">—</b>
+</div>
+
+
+<div class="p">
+SL
+<b id="stop">—</b>
+</div>
+
+
+<div class="p">
+TP1
+<b id="tp1">—</b>
+</div>
+
+
+<div class="p">
+TP2
+<b id="tp2">—</b>
+</div>
+
+
+<div class="p">
+TP3
+<b id="tp3">—</b>
+</div>
+
+
+</div>
+
+
+</div>
+
+</div>
+
+
+<div id="status" class="status">
+
+Add your Twelve Data API key, then press CONNECT LIVE.
+
+</div>
+
+
+<div class="foot">
+
+OP ROYAL • XAUUSD research dashboard •
+Use broker feed for execution.
+
+</div>
+
+
+</div>
+
 
 <script>
 
-const WORKER_URL=
-"https://icy-snow-263a.optrader06.workers.dev";
+const S = {
 
-const ENDPOINT=
-WORKER_URL+"/api.twelvedata.com/time_series";
+symbol:"XAU/USD",
 
-let marketData=[];
-let lastSweepKey="";
-let lastEntryKey="";
+interval:"5min",
 
-function $(id){return document.getElementById(id)}
+bars:180,
 
-function fmt(v){
-return v==null||isNaN(v)?"WAITING":Number(v).toFixed(2)
+ws:null,
+
+data:[],
+
+live:null,
+
+key:localStorage.getItem("td_key") || ""
+
+};
+
+
+document.getElementById("api").value=S.key;
+
+
+function saveKey(){
+
+S.key=document.getElementById("api").value.trim();
+
+localStorage.setItem("td_key",S.key);
+
+statusMsg("API key saved locally.");
+
 }
 
-function tfText(tf){
-if(tf===1440)return"1D";
-if(tf===240)return"4H";
-if(tf===60)return"1H";
-if(tf===30)return"30M";
-return"15M"
+
+function statusMsg(x){
+
+document.getElementById("status").textContent=x;
+
 }
 
-function log(t){
-$("log").textContent=
-new Date().toLocaleTimeString()+" — "+t
+
+function fmt(x){
+
+return Number.isFinite(x) ? Number(x).toFixed(2) : "—";
+
 }
 
-function setEngine(t,c){
-$("engineStatus").textContent=t;
-$("engineStatus").className="value "+c
+
+function setConn(text,className){
+
+const c=document.getElementById("conn");
+
+c.textContent="● "+text;
+
+c.className=className;
+
 }
 
-function setData(t,c){
-$("dataStatus").textContent=t;
-$("dataStatus").className="value "+c
+
+/* =========================
+   LOAD 5M CANDLES
+========================= */
+
+async function loadHistory(){
+
+if(!S.key){
+
+statusMsg("Enter Twelve Data API key first.");
+
+return;
+
 }
 
-/* DATA */
-
-async function loadData(){
-
-setEngine("FETCHING...","yellow");
 
 try{
 
-const r=await fetch(
-ENDPOINT+
-"?symbol=XAU/USD&interval=15min&outputsize=100",
-{cache:"no-store"}
+const url=
+
+"https://api.twelvedata.com/time_series"+
+
+"?symbol="+encodeURIComponent(S.symbol)+
+
+"&interval="+S.interval+
+
+"&outputsize="+S.bars+
+
+"&timezone=UTC"+
+
+"&apikey="+encodeURIComponent(S.key);
+
+
+const response=await fetch(url);
+
+const json=await response.json();
+
+
+if(json.status==="error"){
+
+throw new Error(json.message || "Twelve Data error");
+
+}
+
+
+S.data=(json.values || [])
+
+.reverse()
+
+.map(x=>({
+
+t:x.datetime,
+
+o:Number(x.open),
+
+h:Number(x.high),
+
+l:Number(x.low),
+
+c:Number(x.close),
+
+v:Number(x.volume || 0)
+
+}));
+
+
+if(!S.data.length){
+
+throw new Error("No candle data returned");
+
+}
+
+
+statusMsg(
+
+"Loaded "+S.data.length+" candles from Twelve Data."
+
 );
 
-if(!r.ok)throw new Error("HTTP "+r.status);
 
-const d=await r.json();
+render();
 
-if(!d.values||!Array.isArray(d.values))
-throw new Error("No values received");
+analyze();
 
-marketData=d.values
-.map(c=>({
-time:c.datetime,
-open:Number(c.open),
-high:Number(c.high),
-low:Number(c.low),
-close:Number(c.close)
-}))
-.filter(c=>
-isFinite(c.open)&&
-isFinite(c.high)&&
-isFinite(c.low)&&
-isFinite(c.close)
-)
-.sort((a,b)=>
-new Date(a.time)-new Date(b.time)
-);
 
-if(!marketData.length)
-throw new Error("Invalid candles");
+}catch(error){
 
-const last=marketData.at(-1);
+statusMsg("Candle error: "+error.message);
 
-$("price").textContent=fmt(last.close);
-$("currentPrice").textContent=fmt(last.close);
-$("lastUpdate").textContent=
-new Date().toLocaleTimeString();
+setConn("ERROR","red");
 
-setData("LIVE","green");
-setEngine("DATA LIVE","green");
-
-runEngine();
-
-}catch(e){
-
-setData("ERROR","red");
-setEngine("DATA ERROR","red");
-log("Data error: "+e.message);
-
-}
-}
-
-/* AGGREGATION */
-
-function bucket(t,m){
-return Math.floor(
-new Date(t).getTime()/
-(m*60000)
-)*(m*60000)
-}
-
-function aggregate(m){
-
-const g={};
-
-marketData.forEach(c=>{
-const b=bucket(c.time,m);
-if(!g[b])g[b]=[];
-g[b].push(c);
-});
-
-return Object.keys(g)
-.sort((a,b)=>a-b)
-.map(k=>{
-
-const a=g[k];
-
-return{
-time:new Date(Number(k)).toISOString(),
-open:a[0].open,
-high:Math.max(...a.map(x=>x.high)),
-low:Math.min(...a.map(x=>x.low)),
-close:a.at(-1).close
-}
-
-});
-}
-
-/* LIQUIDITY */
-
-function previousLiquidity(m){
-
-const c=aggregate(m);
-
-return c.length>=2?c.at(-2):null
-}
-
-function showLiquidity(){
-
-[
-[15,"l15"],
-[30,"l30"],
-[60,"l60"],
-[240,"l240"],
-[1440,"l1440"]
-].forEach(([m,id])=>{
-
-const c=previousLiquidity(m);
-
-$(id).textContent=c?
-"H "+fmt(c.high)+" / L "+fmt(c.low):
-"WAITING";
-
-});
-
-const d=previousLiquidity(1440);
-
-if(d){
-$("pdh").textContent=fmt(d.high);
-$("pdl").textContent=fmt(d.low);
-}
-
-$("s1").textContent="READY";
-$("s1").className="green";
-}
-
-/* SWEEP */
-
-function detectSweep(){
-
-let best=null;
-
-[15,30,60,240,1440].forEach(tf=>{
-
-const c=aggregate(tf);
-
-if(c.length<3)return;
-
-for(let i=1;i<c.length;i++){
-
-const p=c[i-1];
-const x=c[i];
-
-if(x.high>p.high&&x.close<p.high){
-
-const s={
-tf,
-direction:"BEARISH",
-level:p.high,
-candle:x,
-index:i
-};
-
-if(!best||
-new Date(x.time)>
-new Date(best.candle.time))
-best=s;
-}
-
-if(x.low<p.low&&x.close>p.low){
-
-const s={
-tf,
-direction:"BULLISH",
-level:p.low,
-candle:x,
-index:i
-};
-
-if(!best||
-new Date(x.time)>
-new Date(best.candle.time))
-best=s;
 }
 
 }
-});
 
-return best;
-}
 
-function showSweep(s){
+/* =========================
+   LIVE WEBSOCKET
+========================= */
 
-if(!s){
+function connect(){
 
-$("sweepStatus").textContent="NO CONFIRMED SWEEP";
-$("sweepTF").textContent="WAITING";
-$("sweepDir").textContent="WAITING";
-$("sweepLevel").textContent="WAITING";
-$("sweepTime").textContent="WAITING";
+if(!S.key){
 
-$("s2").textContent="WAITING";
-$("s2").className="yellow";
+statusMsg("Enter Twelve Data API key first.");
 
 return;
+
 }
 
-$("sweepStatus").textContent="CONFIRMED";
-$("sweepStatus").className="value green";
 
-$("sweepTF").textContent=tfText(s.tf);
-$("sweepDir").textContent=s.direction;
-$("sweepLevel").textContent=fmt(s.level);
-$("sweepTime").textContent=
-new Date(s.candle.time).toLocaleString();
+if(S.ws){
 
-$("sweepDir").className=
-"value "+(s.direction==="BULLISH"?"green":"red");
+try{
 
-$("s2").textContent="CONFIRMED";
-$("s2").className="green";
+S.ws.close();
 
-const key=s.tf+"_"+s.direction+"_"+s.candle.time;
+}catch(e){}
 
-if(
-key!==lastSweepKey&&
-$("sweepAlert").checked&&
-window.Notification&&
-Notification.permission==="granted"
-){
-
-new Notification(
-"OP ROYAL — Liquidity Sweep",
-{
-body:
-s.direction+" • "+
-tfText(s.tf)+" • "+
-"Level "+fmt(s.level)
 }
+
+
+loadHistory();
+
+
+try{
+
+
+S.ws=new WebSocket(
+
+"wss://ws.twelvedata.com/v1/quotes/price?apikey="+
+
+encodeURIComponent(S.key)
+
 );
+
+
+S.ws.onopen=()=>{
+
+setConn("LIVE","green");
+
+statusMsg("Twelve Data live price connected.");
+
+
+S.ws.send(
+
+JSON.stringify({
+
+action:"subscribe",
+
+params:{
+
+symbols:S.symbol
+
 }
 
-lastSweepKey=key;
+})
+
+);
+
+};
+
+
+S.ws.onmessage=(event)=>{
+
+try{
+
+const data=JSON.parse(event.data);
+
+
+if(data.price!==undefined){
+
+S.live=Number(data.price);
+
+
+document.getElementById("price").textContent=
+
+fmt(S.live);
+
+
+document.getElementById("tick").textContent=
+
+"Live tick • "+
+
+new Date().toLocaleTimeString();
+
+
+analyze();
+
 }
+
+}catch(e){}
+
+};
+
+
+S.ws.onerror=()=>{
+
+setConn("ERROR","red");
+
+statusMsg(
+
+"WebSocket error. Check API key/plan."
+
+);
+
+};
+
+
+S.ws.onclose=()=>{
+
+setConn("OFFLINE","yellow");
+
+};
+
+}catch(error){
+
+statusMsg(error.message);
+
+}
+
+}
+
+
+/* Refresh candles every minute */
+
+setInterval(()=>{
+
+if(S.key){
+
+loadHistory();
+
+}
+
+},60000);
+
+
+/* =========================
+   LEVEL ENGINE
+========================= */
+
+function levels(){
+
+const d=S.data;
+
+if(!d.length){
+
+return null;
+
+}
+
+
+const last=
+
+new Date(d[d.length-1].t+"Z");
+
+
+const currentDay=
+
+last.getUTCDate();
+
+
+const previous=
+
+d.filter(x=>{
+
+const q=new Date(x.t+"Z");
+
+return q.getUTCDate()!==currentDay;
+
+});
+
+
+const previousBars=
+
+previous.slice(-288);
+
+
+let pdh=
+
+previousBars.length ?
+
+Math.max(...previousBars.map(x=>x.h)) :
+
+NaN;
+
+
+let pdl=
+
+previousBars.length ?
+
+Math.min(...previousBars.map(x=>x.l)) :
+
+NaN;
+
+
+/* Asian session UTC 00:00 - 08:00 */
+
+const asian=
+
+d.filter(x=>{
+
+const q=new Date(x.t+"Z");
+
+const h=q.getUTCHours();
+
+return h>=0 && h<8;
+
+});
+
+
+const ah=
+
+asian.length ?
+
+Math.max(...asian.map(x=>x.h)) :
+
+NaN;
+
+
+const al=
+
+asian.length ?
+
+Math.min(...asian.map(x=>x.l)) :
+
+NaN;
+
+
+/* Swing */
+
+const recent=d.slice(-40);
+
+
+const sh=
+
+Math.max(...recent.map(x=>x.h));
+
+
+const sl=
+
+Math.min(...recent.map(x=>x.l));
+
+
+return{
+
+pdh,
+
+pdl,
+
+ah,
+
+al,
+
+sh,
+
+sl
+
+};
+
+}
+
+
+/* =========================
+   LIQUIDITY + MSS ENGINE
+========================= */
+
+function analyze(){
+
+if(S.data.length<30){
+
+return;
+
+}
+
+
+const d=S.data;
+
+const L=d.length-1;
+
+const x=d[L];
+
+const prev=d[L-1];
+
+const lev=levels();
+
+const px=S.live || x.c;
+
+
+/* Display levels */
+
+document.getElementById("pdh").textContent=fmt(lev.pdh);
+
+document.getElementById("pdl").textContent=fmt(lev.pdl);
+
+document.getElementById("ah").textContent=fmt(lev.ah);
+
+document.getElementById("al").textContent=fmt(lev.al);
+
+document.getElementById("sh").textContent=fmt(lev.sh);
+
+document.getElementById("slv").textContent=fmt(lev.sl);
+
+
+/* Range */
+
+const range=Math.max(
+
+0.01,
+
+x.h-x.l
+
+);
+
+
+const body=Math.abs(x.c-x.o);
+
+
+/* Average range */
+
+const avgRange=
+
+d.slice(-21,-1)
+
+.reduce(
+
+(sum,b)=>sum+(b.h-b.l),
+
+0
+
+)/20;
+
+
+/* Average volume */
+
+const avgVol=
+
+d.slice(-21,-1)
+
+.reduce(
+
+(sum,b)=>sum+b.v,
+
+0
+
+)/20;
+
+
+/* High volume */
+
+const highVol=
+
+x.v>0 &&
+
+avgVol>0 &&
+
+x.v>avgVol*1.5;
+
+
+/* SSL sweep */
+
+const lowestLiquidity=
+
+Math.min(
+
+lev.pdl,
+
+lev.al,
+
+lev.sl
+
+);
+
+
+const buySweep=
+
+Number.isFinite(lowestLiquidity) &&
+
+x.l<lowestLiquidity &&
+
+x.c>lowestLiquidity;
+
+
+/* BSL sweep */
+
+const highestLiquidity=
+
+Math.max(
+
+lev.pdh,
+
+lev.ah,
+
+lev.sh
+
+);
+
+
+const sellSweep=
+
+Number.isFinite(highestLiquidity) &&
+
+x.h>highestLiquidity &&
+
+x.c<highestLiquidity;
+
 
 /* MSS */
 
-function detectMSS(s){
+const bullMss=
 
-if(!s)return null;
+x.c>prev.h;
 
-const c=aggregate(s.tf);
 
-for(let i=s.index+1;i<c.length;i++){
+const bearMss=
 
-const x=c[i];
-const structure=c.slice(Math.max(0,i-3),i);
+x.c<prev.l;
 
-if(structure.length<2)continue;
 
-const hi=Math.max(...structure.map(x=>x.high));
-const lo=Math.min(...structure.map(x=>x.low));
-
-if(
-s.direction==="BULLISH"&&
-x.close>hi
-){
-return{
-direction:"BULLISH",
-time:x.time,
-level:hi,
-candle:x,
-index:i
-};
-}
-
-if(
-s.direction==="BEARISH"&&
-x.close<lo
-){
-return{
-direction:"BEARISH",
-time:x.time,
-level:lo,
-candle:x,
-index:i
-};
-}
-}
-
-return null;
-}
-
-function showMSS(m){
-
-if(!m){
-
-$("mss").textContent="WAITING";
-$("mssDir").textContent="WAITING";
-$("mssTime").textContent="WAITING";
-$("mssLevel").textContent="WAITING";
-
-$("s3").textContent="WAITING";
-$("s3").className="yellow";
-
-return;
-}
-
-$("mss").textContent="CONFIRMED";
-$("mss").className="value green";
-$("mssDir").textContent=m.direction;
-$("mssTime").textContent=
-new Date(m.time).toLocaleString();
-$("mssLevel").textContent=fmt(m.level);
-
-$("mssDir").className=
-"value "+(m.direction==="BULLISH"?"green":"red");
-
-$("s3").textContent="CONFIRMED";
-$("s3").className="green";
-}
-
-/* DISPLACEMENT */
-
-function detectDisplacement(m){
-
-if(!m||m.index<5)return null;
-
-const c=aggregate(
-currentSweep.tf
-);
-
-const x=c[m.index];
-
-const body=
-Math.abs(x.close-x.open);
-
-const prev=c.slice(
-m.index-5,
-m.index
-);
-
-const avg=
-prev.reduce(
-(a,x)=>a+Math.abs(x.close-x.open),0
-)/prev.length;
-
-const ratio=body/avg;
-
-const sameDirection=
-m.direction==="BULLISH"
-?x.close>x.open
-:x.close<x.open;
-
-return{
-confirmed:
-ratio>=1.25&&sameDirection,
-ratio,
-direction:m.direction,
-candle:x
-};
-}
-
-/* TRADE */
-
-function createTrade(s,m,d){
-
-if(!s||!m||!d||!d.confirmed)
-return null;
-
-const entry=d.candle.close;
-
-let sl,tp,risk;
-
-if(m.direction==="BULLISH"){
-
-sl=s.candle.low;
-risk=entry-sl;
-
-if(risk<=0)return null;
-
-tp=entry+(risk*2);
-
-}else{
-
-sl=s.candle.high;
-risk=sl-entry;
-
-if(risk<=0)return null;
-
-tp=entry-(risk*2);
-}
-
-return{
-direction:m.direction,
-entry,
-sl,
-tp,
-risk
-};
-}
-
-let currentSweep=null;
-let currentMSS=null;
-
-/* DISPLACEMENT DISPLAY */
-
-function showDisplacement(d){
-
-if(!d){
-
-$("disp").textContent="WAITING";
-$("bodyStrength").textContent="WAITING";
-$("dispDir").textContent="WAITING";
-$("s4").textContent="WAITING";
-$("s4").className="yellow";
-return;
-}
-
-$("bodyStrength").textContent=
-d.ratio.toFixed(2)+"x average";
-
-$("dispDir").textContent=d.direction;
-
-$("dispDir").className=
-"value "+(d.direction==="BULLISH"?"green":"red");
-
-if(d.confirmed){
-
-$("disp").textContent="CONFIRMED";
-$("disp").className="value green";
-
-$("s4").textContent="CONFIRMED";
-$("s4").className="green";
-
-}else{
-
-$("disp").textContent="NOT CONFIRMED";
-$("disp").className="value yellow";
-
-$("s4").textContent="WAITING";
-$("s4").className="yellow";
-}
-}
-
-/* TRADE DISPLAY */
-
-function showTrade(t){
-
-if(!t){
-
-$("big").textContent="WAITING";
-$("bigDir").textContent="WAITING";
-$("s5").textContent="WAITING";
-$("s5").className="yellow";
-
-$("signal").textContent="NO ACTIVE SIGNAL";
-$("signal").className="value yellow signal";
-
-$("entry").textContent="WAITING";
-$("sl").textContent="WAITING";
-$("tp").textContent="WAITING";
-
-$("s6").textContent="WAITING";
-$("s6").className="yellow";
-
-return;
-}
-
-$("big").textContent="CONFIRMED";
-$("big").className="value green";
-
-$("bigDir").textContent=t.direction;
-$("bigDir").className=
-"value "+(t.direction==="BULLISH"?"green":"red");
-
-$("s5").textContent="CONFIRMED";
-$("s5").className="green";
-
-$("signal").textContent=
-t.direction==="BULLISH"?"BUY":"SELL";
-
-$("signal").className=
-"value "+
-(t.direction==="BULLISH"?"green":"red")+
-" signal";
-
-$("entry").textContent=fmt(t.entry);
-$("sl").textContent=fmt(t.sl);
-$("tp").textContent=fmt(t.tp);
-
-$("s6").textContent="ACTIVE";
-$("s6").className="green";
-
-/* ENTRY NOTIFICATION */
-
-const key=
-t.direction+"_"+t.entry.toFixed(2);
-
-if(
-key!==lastEntryKey&&
-$("entryAlert").checked&&
-window.Notification&&
-Notification.permission==="granted"
-){
-
-new Notification(
-"OP ROYAL — BIG PLAYER ENTRY",
-{
-body:
-(t.direction==="BULLISH"?"BUY":"SELL")+
-" • Entry "+fmt(t.entry)+
-" • SL "+fmt(t.sl)+
-" • TP "+fmt(t.tp)
-}
-);
-}
-
-lastEntryKey=key;
-}
-
-/* ENGINE */
-
-function runEngine(){
-
-showLiquidity();
-
-currentSweep=detectSweep();
-
-showSweep(currentSweep);
-
-if(!currentSweep){
-
-showMSS(null);
-showDisplacement(null);
-showTrade(null);
-
-log("Waiting for liquidity sweep");
-return;
-}
-
-currentMSS=detectMSS(currentSweep);
-
-showMSS(currentMSS);
-
-if(!currentMSS){
-
-showDisplacement(null);
-showTrade(null);
-
-log("SWEEP CONFIRMED • Waiting for MSS");
-return;
-}
-
-/*
-IMPORTANT:
-MSS must occur after sweep.
-*/
+/* Displacement */
 
 const displacement=
-detectDisplacement(currentMSS);
 
-showDisplacement(displacement);
+range>avgRange*1.35 &&
 
-if(
-!displacement||
-!displacement.confirmed
+body/range>0.60;
+
+
+/* Candle direction */
+
+const bullish=x.c>x.o;
+
+const bearish=x.c<x.o;
+
+
+/* Main signals */
+
+let buy=
+
+buySweep &&
+
+bullMss &&
+
+displacement &&
+
+bullish;
+
+
+let sell=
+
+sellSweep &&
+
+bearMss &&
+
+displacement &&
+
+bearish;
+
+
+/* Second-bar confirmation */
+
+if(!buy && !sell && d.length>35){
+
+const a=d[L-1];
+
+const b=d[L-2];
+
+const r=Math.max(
+
+0.01,
+
+a.h-a.l
+
+);
+
+
+buy=
+
+a.l<Math.min(
+
+lev.pdl,
+
+lev.al,
+
+lev.sl
+
+) &&
+
+a.c>a.o &&
+
+a.c>b.h &&
+
+r>avgRange*1.2;
+
+
+sell=
+
+a.h>Math.max(
+
+lev.pdh,
+
+lev.ah,
+
+lev.sh
+
+) &&
+
+a.c<a.o &&
+
+a.c<b.l &&
+
+r>avgRange*1.2;
+
+}
+
+
+const signal=
+
+buy ? "BUY" :
+
+sell ? "SELL" :
+
+"WAIT";
+
+
+/* Signal UI */
+
+const signalBox=
+
+document.getElementById("signal");
+
+
+signalBox.textContent=
+
+buy ? "🟢 BUY" :
+
+sell ? "🔴 SELL" :
+
+"🟡 WAIT";
+
+
+signalBox.className=
+
+"signal "+
+
+(
+
+buy ?
+
+"buy" :
+
+sell ?
+
+"sell" :
+
+"wait"
+
+);
+
+
+/* Engine */
+
+document.getElementById("engine").textContent=
+
+displacement ?
+
+"DISPLACEMENT" :
+
+highVol ?
+
+"HIGH VOLUME" :
+
+"MONITOR";
+
+
+document.getElementById("bar").textContent=
+
+x.t+" UTC";
+
+
+/* Sweep */
+
+const sweepBox=
+
+document.getElementById("sweep");
+
+
+if(buySweep){
+
+sweepBox.textContent="BUY SSL SWEEP";
+
+sweepBox.className="v green";
+
+}
+
+else if(sellSweep){
+
+sweepBox.textContent="SELL BSL SWEEP";
+
+sweepBox.className="v red";
+
+}
+
+else{
+
+sweepBox.textContent="WAIT";
+
+sweepBox.className="v yellow";
+
+}
+
+
+/* Volume */
+
+const volumeBox=
+
+document.getElementById("volume");
+
+
+volumeBox.textContent=
+
+highVol ?
+
+"🔥 HIGH VOLUME" :
+
+"NORMAL";
+
+
+volumeBox.className=
+
+"v "+
+
+(
+
+highVol ?
+
+"green" :
+
+"yellow"
+
+);
+
+
+/* MSS */
+
+const mssBox=
+
+document.getElementById("mss");
+
+
+mssBox.textContent=
+
+bullMss ?
+
+"BULL MSS" :
+
+bearMss ?
+
+"BEAR MSS" :
+
+"WAIT";
+
+
+mssBox.className=
+
+"v "+
+
+(
+
+bullMss ?
+
+"green" :
+
+bearMss ?
+
+"red" :
+
+"yellow"
+
+);
+
+
+/* FVG / OB candidate */
+
+const obBox=
+
+document.getElementById("ob");
+
+
+obBox.textContent=
+
+displacement ?
+
+"FVG / OB CANDIDATE" :
+
+"WAIT";
+
+
+obBox.className=
+
+"v "+
+
+(
+
+displacement ?
+
+"green" :
+
+"yellow"
+
+);
+
+
+/* =========================
+   TRADE PLAN
+========================= */
+
+const risk=
+
+Math.max(
+
+avgRange*0.8,
+
+0.8
+
+);
+
+
+if(buy){
+
+document.getElementById("entry").textContent=
+
+fmt(px);
+
+
+document.getElementById("stop").textContent=
+
+fmt(px-risk);
+
+
+document.getElementById("tp1").textContent=
+
+fmt(px+risk);
+
+
+document.getElementById("tp2").textContent=
+
+fmt(px+risk*2);
+
+
+document.getElementById("tp3").textContent=
+
+fmt(px+risk*3);
+
+}
+
+
+else if(sell){
+
+document.getElementById("entry").textContent=
+
+fmt(px);
+
+
+document.getElementById("stop").textContent=
+
+fmt(px+risk);
+
+
+document.getElementById("tp1").textContent=
+
+fmt(px-risk);
+
+
+document.getElementById("tp2").textContent=
+
+fmt(px-risk*2);
+
+
+document.getElementById("tp3").textContent=
+
+fmt(px-risk*3);
+
+}
+
+
+else{
+
+[
+
+"entry",
+
+"stop",
+
+"tp1",
+
+"tp2",
+
+"tp3"
+
+].forEach(id=>{
+
+document.getElementById(id).textContent="—";
+
+});
+
+}
+
+
+render();
+
+}
+
+
+/* =========================
+   CHART
+========================= */
+
+function render(){
+
+const canvas=
+
+document.getElementById("chart");
+
+
+const rect=
+
+canvas.getBoundingClientRect();
+
+
+const dpr=
+
+window.devicePixelRatio || 1;
+
+
+canvas.width=
+
+rect.width*dpr;
+
+
+canvas.height=
+
+rect.height*dpr;
+
+
+const ctx=
+
+canvas.getContext("2d");
+
+
+ctx.scale(dpr,dpr);
+
+
+const W=rect.width;
+
+const H=rect.height;
+
+
+const d=S.data.slice(-70);
+
+
+if(!d.length){
+
+return;
+
+}
+
+
+let lo=
+
+Math.min(...d.map(x=>x.l));
+
+
+let hi=
+
+Math.max(...d.map(x=>x.h));
+
+
+lo-=1;
+
+hi+=1;
+
+
+const y=v=>{
+
+return H-
+
+((v-lo)/(hi-lo))*H;
+
+};
+
+
+const step=
+
+W/d.length;
+
+
+const candleWidth=
+
+Math.max(
+
+3,
+
+step*0.55
+
+);
+
+
+/* Grid */
+
+ctx.strokeStyle="#182832";
+
+ctx.lineWidth=1;
+
+
+for(let i=0;i<6;i++){
+
+const yy=i*H/5;
+
+
+ctx.beginPath();
+
+ctx.moveTo(0,yy);
+
+ctx.lineTo(W,yy);
+
+ctx.stroke();
+
+}
+
+
+/* Candles */
+
+d.forEach((x,i)=>{
+
+const xx=
+
+i*step+
+
+step/2;
+
+
+const yo=y(x.o);
+
+const yc=y(x.c);
+
+const yh=y(x.h);
+
+const yl=y(x.l);
+
+
+const up=x.c>=x.o;
+
+
+ctx.strokeStyle=
+
+up ?
+
+"#35e89a" :
+
+"#ff5968";
+
+
+ctx.fillStyle=
+
+ctx.strokeStyle;
+
+
+ctx.beginPath();
+
+ctx.moveTo(xx,yh);
+
+ctx.lineTo(xx,yl);
+
+ctx.stroke();
+
+
+ctx.fillRect(
+
+xx-candleWidth/2,
+
+Math.min(yo,yc),
+
+candleWidth,
+
+Math.max(
+
+1,
+
+Math.abs(yc-yo)
+
+)
+
+);
+
+});
+
+
+const lev=levels();
+
+
+if(lev){
+
+drawLine(
+
+lev.pdh,
+
+"#ff5968",
+
+"PDH"
+
+);
+
+
+drawLine(
+
+lev.pdl,
+
+"#39ef9d",
+
+"PDL"
+
+);
+
+
+drawLine(
+
+lev.ah,
+
+"#ffd84d",
+
+"AH"
+
+);
+
+
+drawLine(
+
+lev.al,
+
+"#ffd84d",
+
+"AL"
+
+);
+
+}
+
+
+function drawLine(
+
+value,
+
+color,
+
+label
+
 ){
 
-showTrade(null);
-
-log(
-"SWEEP + MSS • Waiting for displacement"
-);
+if(!Number.isFinite(value)){
 
 return;
+
 }
 
-const trade=
-createTrade(
-currentSweep,
-currentMSS,
-displacement
+
+const yy=y(value);
+
+
+ctx.strokeStyle=color;
+
+ctx.setLineDash([5,5]);
+
+
+ctx.beginPath();
+
+ctx.moveTo(0,yy);
+
+ctx.lineTo(W,yy);
+
+ctx.stroke();
+
+
+ctx.setLineDash([]);
+
+
+ctx.fillStyle=color;
+
+ctx.font="11px Arial";
+
+
+ctx.fillText(
+
+label+" "+value.toFixed(2),
+
+6,
+
+Math.max(
+
+12,
+
+yy-4
+
+)
+
 );
 
-showTrade(trade);
-
-if(trade){
-
-log(
-"TRADE ACTIVE • "+
-(trade.direction==="BULLISH"?"BUY":"SELL")+
-" • Entry "+fmt(trade.entry)
-);
-
-}else{
-
-log(
-"Confirmation complete • Trade calculation waiting"
-);
-}
 }
 
-/* NOTIFICATION PERMISSION */
-
-async function enableNotifications(){
-
-if(!("Notification" in window)){
-
-$("notificationStatus").textContent=
-"Notifications not supported";
-
-return;
 }
 
-const p=
-await Notification.requestPermission();
 
-$("notificationStatus").textContent=
-"Permission: "+p;
-}
+window.addEventListener(
 
-/* START */
+"resize",
 
-loadData();
+render
 
-setInterval(
-loadData,
-30000
 );
 
 </script>
