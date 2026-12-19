@@ -1,0 +1,48 @@
+name: OP ROYAL 24x7 Background Alerts
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: op-royal-background-alerts
+  cancel-in-progress: false
+
+jobs:
+  scan-and-notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Restore alert deduplication state
+        uses: actions/cache/restore@v4
+        with:
+          path: .alert-state
+          key: op-royal-alert-state-${{ github.run_id }}
+          restore-keys: |
+            op-royal-alert-state-
+
+      - name: Scan closed candles and send Telegram alerts
+        env:
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OP_ROYAL_SYMBOL: ${{ vars.OP_ROYAL_SYMBOL }}
+        run: node scripts/background-alerts.mjs
+
+      - name: Save alert deduplication state
+        uses: actions/cache/save@v4
+        with:
+          path: .alert-state
+          key: op-royal-alert-state-${{ github.run_id }}
