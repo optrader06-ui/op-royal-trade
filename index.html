@@ -138,6 +138,19 @@ async function loadMarket(){
   }
   const frames=Object.fromEntries(pairs.map(([tf,d])=>[tf,d.candles]));
   const one=frames["1min"],last=one[one.length-1],total=Object.values(frames).reduce((n,a)=>n+a.length,0);
+  const candleTime=String(last.time||"");
+  const normalizedTime=/Z$|[+-]\\d{2}:?\\d{2}$/.test(candleTime)?candleTime:candleTime.replace(" ","T")+"Z";
+  const candleAgeMs=Date.now()-Date.parse(normalizedTime);
+  if(!Number.isFinite(candleAgeMs)||candleAgeMs < -120000 || candleAgeMs > 5*60*1000){
+   $("connection").textContent="● STALE MARKET DATA";
+   $("connection").style.color="#ffd84d";
+   $("dataStatus").textContent="STALE";
+   $("retrieved").textContent="Last 1M candle: "+candleTime+" UTC";
+   $("price").textContent=last.close.toFixed(2);
+   $("priceTime").textContent="STALE candle · "+candleTime+" UTC";
+   $("count").textContent=String(total);
+   throw new Error("Latest 1M candle is stale or has an invalid timestamp ("+candleTime+" UTC). Freshness limit is 5 minutes. No trade signal will be issued.");
+  }
   const result=window.OPRoyalStrategy.analyze({frames});
   $("price").textContent=last.close.toFixed(2);
   $("priceTime").textContent="1M provider candle: "+last.time+" UTC";
