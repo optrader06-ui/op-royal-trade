@@ -22,6 +22,7 @@ button{cursor:pointer;background:#123a2b;border-color:#246b4b;color:#57f2a8;font
 footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 @media(max-width:720px){header{padding:14px}.cards,.layout{grid-template-columns:1fr}main{padding:12px}.value{font-size:24px}}
 </style>
+<script src="/strategy.js" defer></script>
 </head>
 <body>
 <header><div><div class="brand">OP ROYAL <span>JARVIS</span></div><div class="sub">MARKET INTELLIGENCE • LIQUIDITY • STRUCTURE</div></div><div id="connection" class="pill">● DATA NOT LOADED</div></header>
@@ -38,15 +39,31 @@ footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 </section>
 <div id="signal" class="signal">🟡 WAIT — CHECKING STRATEGY</div>
 <section class="layout">
-<div class="card"><div class="label">OP ROYAL validation engine</div><div class="statusline" style="margin-top:12px">A trade is not valid until the complete sequence is confirmed. This cloud foundation does not issue BUY/SELL signals yet.</div>
-<div class="rules"><div class="rule">01 · Liquidity sweep<b>Pending validation</b></div><div class="rule">02 · Market structure shift<b>Pending validation</b></div><div class="rule">03 · Displacement<b>Pending validation</b></div><div class="rule">04 · FVG / OB retest<b>Required before entry</b></div></div></div>
-<div class="card"><div class="label">Trade plan</div><div class="statusline" style="margin-top:12px">Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —</div><div class="small" style="margin-top:15px">No confirmation = NO TRADE. No broker execution is enabled.</div></div>
+<div class="card"><div class="label">OP ROYAL validation engine</div><div class="statusline" id="strategyReason" style="margin-top:12px">Waiting for provider candles and strategy validation.</div>
+<div class="rules"><div class="rule">01 · Liquidity sweep<b id="stepSweep">Waiting</b></div><div class="rule">02 · Market structure shift<b id="stepMss">Waiting</b></div><div class="rule">03 · Displacement<b id="stepDisplacement">Waiting</b></div><div class="rule">04 · FVG retest<b id="stepRetest">Waiting</b></div></div>
+<div id="strategyDetails" class="small" style="margin-top:12px"></div></div>
+<div class="card"><div class="label">Trade plan</div><div class="statusline" id="tradePlan" style="margin-top:12px">Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —</div><div class="small" style="margin-top:15px">No confirmation = NO TRADE. No broker execution is enabled.</div></div>
 </section>
 <div id="message" class="small" role="status" style="margin-top:14px">Add TWELVE_DATA_API_KEY to Vercel environment variables to enable the server-side data feed.</div>
 </main>
 <footer>OP ROYAL JARVIS • Analysis and alerts only • Verify prices with your broker before acting</footer>
 <script>
 const $ = (id) => document.getElementById(id);
+function renderStrategy(result) {
+  const fmt = (v) => Number.isFinite(v) ? v.toFixed(2) : "—";
+  $("signal").textContent = result.verdict === "WAIT" ? "🟡 WAIT — NO VALIDATED SETUP" : (result.verdict + " — OP ROYAL SETUP");
+  $("strategyReason").textContent = result.reason || "No strategy confirmation.";
+  $("stepSweep").textContent = result.steps?.sweep || "Not confirmed";
+  $("stepMss").textContent = result.steps?.mss || "Not confirmed";
+  $("stepDisplacement").textContent = result.steps?.displacement || "Not confirmed";
+  $("stepRetest").textContent = result.steps?.retest || "Not confirmed";
+  $("strategyDetails").textContent = (result.details || []).join(" • ");
+  $("tradePlan").innerHTML = result.verdict === "WAIT"
+    ? "Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —"
+    : "Entry: " + fmt(result.entry) + "<br>Stop loss: " + fmt(result.sl) +
+      "<br>TP1: " + fmt(result.tp1) + " · TP2: " + fmt(result.tp2) +
+      " · TP3: " + fmt(result.tp3) + "<br>Risk : Reward: " + result.rr;
+}
 async function loadMarket(){
   const symbol = $("symbol").value;
   const interval = $("interval").value;
