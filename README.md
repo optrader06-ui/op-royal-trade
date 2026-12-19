@@ -35,3 +35,23 @@ No confirmation = **NO TRADE**. The current dashboard is a cloud foundation only
 ## Secret handling
 
 Configure secrets only in the hosting provider's environment-variable settings. Never commit API keys, bot tokens, passwords or access tokens.
+
+## 24/7 background notifications (Telegram)
+
+The browser notification monitor stops when its tab is closed. This repository includes a GitHub Actions scheduled scanner that runs independently of the browser and sends **liquidity sweep / MSS alerts only** to Telegram. It does not send entry/retest alerts or place trades.
+
+### One-time setup
+
+Add these repository Actions secrets under **Settings → Secrets and variables → Actions → New repository secret**:
+
+- `TWELVE_DATA_API_KEY` — the Twelve Data key already used by the dashboard (add it to GitHub Actions separately; it is not copied from Vercel).
+- `TELEGRAM_BOT_TOKEN` — create a bot using Telegram's official @BotFather and paste its token here.
+- `TELEGRAM_CHAT_ID` — your Telegram chat ID. Start the bot and send it a message before testing.
+
+Optional repository variable:
+
+- `OP_ROYAL_SYMBOL` — defaults to `XAU/USD`. Only one symbol is scanned per scheduled run to control provider usage.
+
+The workflow runs every five minutes when GitHub's scheduler is operating normally. GitHub may delay scheduled runs; this is not a guaranteed real-time or exchange-grade alert service. Each run requests six Twelve Data intervals for the selected symbol, so check your Twelve Data quota before enabling it. Telegram messages are deduplicated using GitHub Actions cache. No browser tab needs to remain open.
+
+After adding all three secrets, open **Actions → OP ROYAL 24x7 Background Alerts → Run workflow** for the first test. A successful run with no detected event will report a scan summary in the job log; a detected event is sent to Telegram.
