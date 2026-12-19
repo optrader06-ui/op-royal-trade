@@ -94,7 +94,7 @@ for (const symbol of symbols) {
     const frames = {};
     for (const interval of intervals) frames[interval] = await candles(symbol, interval);
     frames["30min"] = globalThis.OPRoyalStrategy.aggregateThirtyMinute(frames["15min"]);
-    const events = globalThis.OPRoyalStrategy.scanNotifications({ frames });
+    const events = [\n      ...globalThis.OPRoyalStrategy.scanNotifications({ frames }),\n      ...globalThis.OPRoyalStrategy.scanTrendContinuations({ frames })\n    ];
     const trend = marketBias(frames);
     const fresh = events.filter(event => !seen[symbol + "|" + event.key]);
     totalEvents += events.length;
@@ -112,7 +112,7 @@ for (const symbol of symbols) {
         "Candle time (IST): " + formatCandleTime(event.time, "Asia/Kolkata") + " IST",
         "Candle time (UTC): " + formatCandleTime(event.time, "UTC") + " UTC",
         "Rule: closed-candle OHLC pattern; verify chart manually.",
-        "Sweep / MSS alert only. No entry or retest signal."
+        "Sweep / MSS / trend-continuation alert only. No entry or retest signal."
       ].join("\n");
       const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
         method: "POST",
