@@ -144,14 +144,18 @@ async function loadMarket(){
   const normalizedTime=candleTime.endsWith("Z")?candleTime:candleTime.replace(" ","T")+"Z";
   const candleAgeMs=Date.now()-Date.parse(normalizedTime);
   if(!Number.isFinite(candleAgeMs)||candleAgeMs < -120000 || candleAgeMs > 5*60*1000){
-   $("connection").textContent="● STALE MARKET DATA";
+   $("connection").textContent="● MARKET CLOSED / STALE";
    $("connection").style.color="#ffd84d";
-   $("dataStatus").textContent="STALE";
-   $("retrieved").textContent="Last 1M candle: "+candleTime+" UTC";
+   $("dataStatus").textContent="HISTORICAL";
+   $("retrieved").textContent="Provider returned candles; latest 1M candle is not fresh.";
    $("price").textContent=last.close.toFixed(2);
-   $("priceTime").textContent="STALE candle · "+candleTime+" UTC";
+   $("priceTime").textContent="Last available 1M candle · "+candleTime+" UTC";
    $("count").textContent=String(total);
-   throw new Error("Latest 1M candle is stale or has an invalid timestamp ("+candleTime+" UTC). Freshness limit is 5 minutes. No trade signal will be issued.");
+   $("signal").textContent="🟡 WAIT — LIVE DATA NOT FRESH";
+   $("strategyReason").textContent="Historical candles loaded, but the latest 1M candle is older than 5 minutes. This can happen when the selected market is closed. Live setup validation is paused.";
+   $("tradePlan").innerHTML="Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —";
+   $("message").textContent="Historical provider data is available, but live confirmation is paused because the latest 1M candle is stale ("+candleTime+" UTC). Switch to BTC/USD or ETH/USD to check a 24/7 market.";
+   return;
   }
   frames["30min"]=window.OPRoyalStrategy.aggregateThirtyMinute(frames["15min"]);
   const alertEvents=window.OPRoyalStrategy.scanNotifications({frames});
