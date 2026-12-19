@@ -18,7 +18,7 @@ let seen = {};
 try { seen = JSON.parse(await fs.readFile(statePath, "utf8")); } catch { seen = {}; }
 
 function formatCandleTime(value, timeZone) {
-  const iso = /^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$/.test(value)
+  const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)
     ? value.replace(" ", "T") + "Z" : value;
   const date = new Date(iso);
   if (!Number.isFinite(date.getTime())) return value;
@@ -67,7 +67,7 @@ for (const symbol of symbols) {
       "Candle time (UTC): " + formatCandleTime(event.time, "UTC") + " UTC",
       "Rule: closed-candle OHLC pattern; verify chart manually.",
       "Sweep / MSS alert only. No entry or retest signal."
-    ].join("\\n");
+    ].join("\n");
     const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -85,5 +85,5 @@ for (const symbol of symbols) {
 const cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
 seen = Object.fromEntries(Object.entries(seen).filter(([, timestamp]) => Number(timestamp) >= cutoff));
 await fs.mkdir(".alert-state", { recursive: true });
-await fs.writeFile(statePath, JSON.stringify(seen, null, 2) + "\\n");
+await fs.writeFile(statePath, JSON.stringify(seen, null, 2) + "\n");
 console.log(`Multi-market scan complete: ${symbols.length} symbols, ${totalEvents} events, ${totalFresh} new Telegram alerts.`);
