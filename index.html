@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071018">
-<title>OP ROYAL JARVIS</title>
+<title>OP ROYAL JARVIS</title><link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
 :root{color-scheme:dark;font-family:Inter,Arial,sans-serif;background:#071018;color:#eaf2f7}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#102332 0,#071018 55%);min-height:100vh}
@@ -23,7 +23,7 @@ footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 <body>
 <header><div><div class="brand">OP ROYAL <span>JARVIS</span></div><div class="sub">HTF LIQUIDITY SWEEP • LTF MSS ALERT MONITOR</div></div><div id="connection" class="pill">● DATA NOT LOADED</div></header>
 <main>
-<div class="toolbar"><select id="symbol" aria-label="Market"><option>XAU/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>NIFTY 50</option></select><button id="refresh">REFRESH ALL TIMEFRAMES</button><button id="enableAlerts" type="button">ENABLE NOTIFICATIONS</button></div>
+<div class="toolbar"><select id="symbol" aria-label="Market"><option>XAU/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>NIFTY 50</option></select><button id="refresh">REFRESH ALL TIMEFRAMES</button><button id="enableAlerts" type="button">ENABLE NOTIFICATIONS</button><button id="installApp" type="button" hidden>INSTALL APP</button></div>
 <section class="cards">
 <div class="card"><div class="label">Latest 1M provider close</div><div id="price" class="value">—</div><div id="priceTime" class="small">Waiting for market data</div></div>
 <div class="card"><div class="label">Candles loaded</div><div id="count" class="value">—</div><div class="small">Across six provider feeds</div></div>
@@ -186,4 +186,26 @@ $("clearHistory").addEventListener("click",()=>{if(confirm("Delete all saved OP 
 renderHistory();
 loadMarket();
 setInterval(()=>{if(!document.hidden)loadMarket();},60000);
+</script>
+<script>
+let opRoyalInstallPrompt=null;
+const opRoyalInstallButton=document.getElementById("installApp");
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();opRoyalInstallPrompt=event;
+ if(opRoyalInstallButton)opRoyalInstallButton.hidden=false;
+});
+opRoyalInstallButton?.addEventListener("click",async()=>{
+ if(!opRoyalInstallPrompt)return;
+ opRoyalInstallPrompt.prompt();
+ await opRoyalInstallPrompt.userChoice;
+ opRoyalInstallPrompt=null;opRoyalInstallButton.hidden=true;
+});
+window.addEventListener("appinstalled",()=>{
+ if(opRoyalInstallButton)opRoyalInstallButton.hidden=true;
+ const msg=document.getElementById("message");
+ if(msg)msg.textContent="OP ROYAL JARVIS installed on this device.";
+});
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+}
 </script></body></html>
