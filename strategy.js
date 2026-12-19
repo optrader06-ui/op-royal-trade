@@ -4,6 +4,13 @@
   "use strict";
   const body = c => Math.abs(c.close - c.open);
   const fmt = n => Number.isFinite(n) ? n.toFixed(2) : "—";
+  // Twelve Data candle timestamps are requested in UTC and commonly omit the Z suffix.
+  function candleTimeMs(value) {
+    if (typeof value !== "string" || !value) return NaN;
+    const normalized = /^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$/.test(value)
+      ? value.replace(" ", "T") + "Z" : value;
+    return Date.parse(normalized);
+  }
   const valid = a => Array.isArray(a) && a.length >= 20 && a.every(c =>
     [c.open,c.high,c.low,c.close].every(Number.isFinite));
   const pivotLow = (a,i) => i>=2 && i<a.length-2 && a[i].low<a[i-1].low && a[i].low<a[i-2].low && a[i].low<a[i+1].low && a[i].low<a[i+2].low;
@@ -63,9 +70,16 @@
     const chosen=mssCandidates.sort((a,b)=>String(b.mss.time).localeCompare(String(a.mss.time)))[0];
     const mss=chosen.mss, one=frames["1min"];
     if(!valid(one))return {...empty,steps:{...empty.steps,liquidity:sweep.dir+" sweep · "+sweep.time,mss:chosen.tf+" MSS · "+mss.time,displacement:"Confirmed · body ≥ 1.35× average"},reason:"1M entry candles unavailable; no entry can be validated."};
-    // Only the newest 1M candle may validate an actionable retest.
+    // A 1M candle is confirmed only after its full one-minute interval has elapsed.
+    // Never use an in-progress candle close as an actionable entry.
+    const closedOne=one.filter(c=>{
+      const t=candleTimeMs(c.time);
+      return Number.isFinite(t) && t+60_000<=Date.now();
+    });
+    if(!closedOne.length)return {...empty,steps:{...empty.steps,liquidity:sweep.dir+" sweep · "+sweep.time,mss:chosen.tf+" MSS · "+mss.time,displacement:"Confirmed · body ≥ 1.35× average"},reason:"No fully closed 1M candle is available yet; waiting for candle close."};
+    // Only the newest closed 1M candle may validate an actionable retest.
     // A historical touch must never create a stale entry after price has moved away.
-    const latestIndex=one.length-1, latest=one[latestIndex];
+    const latestIndex=closedOne.length-1, latest=closedOne[latestIndex];
     const touches=latest.low<=mss.zone.high&&latest.high>=mss.zone.low;
     const holds=sweep.dir==="BUY"?latest.close>=mss.zone.low:latest.close<=mss.zone.high;
     const retest=String(latest.time)>String(mss.time)&&touches&&holds
@@ -73,7 +87,7 @@
     const steps={liquidity:sweep.dir+" sweep · "+sweep.time,mss:chosen.tf+" MSS · "+mss.time,displacement:"Confirmed · body ≥ 1.35× average",retest:retest?"1M "+(mss.fvg&&mss.ob?"FVG / OB":mss.fvg?"FVG":"OB")+" retest · "+retest.c.time:"Waiting for 1M retest"};
     if(!retest)return {...empty,steps,reason:"Sweep, MSS and displacement confirmed. WAIT until price retests the 1M FVG / OB zone."};
     const entry=retest.c.close, dir=sweep.dir, sign=dir==="BUY"?1:-1;
-    const nearby=one.slice(Math.max(0,retest.index-12),retest.index+1);
+    const nearby=closedOne.slice(Math.max(0,retest.index-12),retest.index+1);
     const local=dir==="BUY"?Math.min(...nearby.map(c=>c.low)):Math.max(...nearby.map(c=>c.high));
     const sl=dir==="BUY"?Math.min(local,sweep.extreme):Math.max(local,sweep.extreme);
     const risk=Math.abs(entry-sl);
