@@ -76,7 +76,8 @@ async function loadMarket(){
     const candles = data.candles || [];
     const last = candles[candles.length - 1];
     if (!last) throw new Error("Provider returned no candles");
-    $("price").textContent = last.close.toFixed(2);\n    renderStrategy(window.OPRoyalStrategy.analyze(candles));
+    $("price").textContent = last.close.toFixed(2);
+    renderStrategy(window.OPRoyalStrategy.analyze(candles));
     $("priceTime").textContent = "Provider candle: "+last.time+" UTC";
     $("count").textContent = String(candles.length);
     $("dataStatus").textContent = data.data_status;
@@ -85,7 +86,8 @@ async function loadMarket(){
     $("connection").style.color = "#57f2a8";
     $("message").textContent = "Data received from Twelve Data. REST candle feed; not a guaranteed executable live quote.";
   } catch (error) {
-    $("signal").textContent = "🟡 WAIT — DATA UNAVAILABLE";\n    $("connection").textContent = "● DATA UNAVAILABLE";
+    $("signal").textContent = "🟡 WAIT — DATA UNAVAILABLE";
+    $("connection").textContent = "● DATA UNAVAILABLE";
     $("dataStatus").textContent = "UNAVAILABLE";
     $("message").textContent = error.message+" — check the Vercel environment variable and provider plan.";
   }
