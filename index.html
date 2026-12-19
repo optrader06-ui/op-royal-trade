@@ -139,7 +139,7 @@ async function loadMarket(){
   const frames=Object.fromEntries(pairs.map(([tf,d])=>[tf,d.candles]));
   const one=frames["1min"],last=one[one.length-1],total=Object.values(frames).reduce((n,a)=>n+a.length,0);
   const candleTime=String(last.time||"");
-  const normalizedTime=/Z$|[+-]\\d{2}:?\\d{2}$/.test(candleTime)?candleTime:candleTime.replace(" ","T")+"Z";
+  const normalizedTime=candleTime.endsWith("Z")?candleTime:candleTime.replace(" ","T")+"Z";
   const candleAgeMs=Date.now()-Date.parse(normalizedTime);
   if(!Number.isFinite(candleAgeMs)||candleAgeMs < -120000 || candleAgeMs > 5*60*1000){
    $("connection").textContent="● STALE MARKET DATA";
