@@ -4,7 +4,8 @@ const ALLOWED_SYMBOLS = new Set(["XAU/USD", "BTC/USD", "ETH/USD", "NIFTY 50"]);
 const ALLOWED_INTERVALS = new Set(["1min", "5min", "15min", "1h", "4h", "1day"]);
 
 export default async function handler(req, res) {
-  // Cache successful candle responses at the Vercel edge to reduce Twelve Data credits.\n  res.setHeader("Cache-Control", "no-store");
+  // Cache successful candle responses at the Vercel edge to reduce Twelve Data credits.
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "GET") {
     res.setHeader("Allow", "GET");
     return res.status(405).json({ error: "Method not allowed" });
