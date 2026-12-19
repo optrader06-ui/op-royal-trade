@@ -41,7 +41,7 @@ footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 <section class="layout">
 <div class="card"><div class="label">OP ROYAL validation engine</div><div class="statusline" id="strategyReason" style="margin-top:12px">Waiting for provider candles and strategy validation.</div>
 <div class="rules"><div class="rule">01 · Liquidity sweep<b id="stepSweep">Waiting</b></div><div class="rule">02 · Market structure shift<b id="stepMss">Waiting</b></div><div class="rule">03 · Displacement<b id="stepDisplacement">Waiting</b></div><div class="rule">04 · FVG retest<b id="stepRetest">Waiting</b></div></div>
-<div id="strategyDetails" class="small" style="margin-top:12px"></div></div>
+<div id="strategyDetails" class="small" style="margin-top:12px"></div><div class="rules" style="margin-top:10px"><div class="rule">05 · 15m directional filter<b id="bias15">Waiting</b></div><div class="rule">06 · 1h directional filter<b id="bias1h">Waiting</b></div></div></div>
 <div class="card"><div class="label">Trade plan</div><div class="statusline" id="tradePlan" style="margin-top:12px">Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —</div><div class="small" style="margin-top:15px">No confirmation = NO TRADE. No broker execution is enabled.</div></div>
 </section>
 <div id="message" class="small" role="status" style="margin-top:14px">Add TWELVE_DATA_API_KEY to Vercel environment variables to enable the server-side data feed.</div>
@@ -58,6 +58,8 @@ function renderStrategy(result) {
   $("stepDisplacement").textContent = result.steps?.displacement || "Not confirmed";
   $("stepRetest").textContent = result.steps?.retest || "Not confirmed";
   $("strategyDetails").textContent = (result.details || []).join(" • ");
+  $("bias15").textContent = result.mtf?.m15 || "Unavailable";
+  $("bias1h").textContent = result.mtf?.h1 || "Unavailable";
   $("tradePlan").innerHTML = result.verdict === "WAIT"
     ? "Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —"
     : "Entry: " + fmt(result.entry) + "<br>Stop loss: " + fmt(result.sl) +
@@ -76,8 +78,13 @@ async function loadMarket(){
     const candles = data.candles || [];
     const last = candles[candles.length - 1];
     if (!last) throw new Error("Provider returned no candles");
+    const sym = encodeURIComponent(symbol);
+    const [h1, m15] = await Promise.all([
+      fetch("/api/market?symbol="+sym+"&interval=1h",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok||!d.candles?.length)throw new Error(d.error||"1h confirmation data unavailable");return d.candles;}),
+      interval === "15min" ? Promise.resolve(candles) : fetch("/api/market?symbol="+sym+"&interval=15min",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok||!d.candles?.length)throw new Error(d.error||"15m confirmation data unavailable");return d.candles;})
+    ]);
     $("price").textContent = last.close.toFixed(2);
-    renderStrategy(window.OPRoyalStrategy.analyze(candles));
+    renderStrategy(window.OPRoyalStrategy.analyze(candles,{m15,h1}));
     $("priceTime").textContent = "Provider candle: "+last.time+" UTC";
     $("count").textContent = String(candles.length);
     $("dataStatus").textContent = data.data_status;
