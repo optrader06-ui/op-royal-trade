@@ -39,6 +39,17 @@ export default async function handler(req, res) {
     const upstream = await fetch(url, { headers: { Accept: "application/json" } });
     const payload = await upstream.json();
 
+    const providerMessage = String(payload.message || payload.code || "");
+    const rateLimited = upstream.status === 429 ||
+      /credits for the current minute|rate.?limit|too many requests|api credits/i.test(providerMessage);
+    if (rateLimited) {
+      res.setHeader("Retry-After", "60");
+      return res.status(429).json({
+        error: providerMessage || "Twelve Data rate limit reached. Retry after 60 seconds.",
+        data_status: "RATE_LIMITED"
+      });
+    }
+
     if (!upstream.ok || payload.status === "error" || !Array.isArray(payload.values)) {
       return res.status(502).json({
         error: payload.message || "Market data provider returned an invalid response",

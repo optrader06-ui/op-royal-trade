@@ -104,17 +104,38 @@ function renderStrategy(r){
  $("tradePlan").innerHTML=r.verdict==="WAIT"?"Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —":
  "Entry: "+f(r.entry)+"<br>Stop loss: "+f(r.sl)+"<br>TP1: "+f(r.tp1)+" · TP2: "+f(r.tp2)+" · TP3: "+f(r.tp3)+"<br>Risk : Reward: "+r.rr;
 }
+const MARKET_CACHE_TTL=60000;
+const MARKET_CACHE_PREFIX="opRoyalMarketCacheV1:";
+const RATE_LIMIT_KEY="opRoyalRateLimitUntilV1";
+function readMarketCache(symbol,tf){
+ try{const raw=sessionStorage.getItem(MARKET_CACHE_PREFIX+symbol+"|"+tf);if(!raw)return null;const item=JSON.parse(raw);return item&&Date.now()-item.savedAt<MARKET_CACHE_TTL?item.data:null;}catch(e){return null;}
+}
+function saveMarketCache(symbol,tf,data){
+ try{sessionStorage.setItem(MARKET_CACHE_PREFIX+symbol+"|"+tf,JSON.stringify({savedAt:Date.now(),data}));}catch(e){}
+}
 async function loadMarket(){
  const symbol=$("symbol").value,sym=encodeURIComponent(symbol);
- $("message").textContent="Loading 1D, 4H, 1H, 15M, 5M and 1M candles. Please wait…";
+ $("message").textContent="Checking 60-second browser cache; fetching only missing timeframe candles…";
  $("connection").textContent="● CONNECTING";
  $("refresh").disabled=true;
  try{
-  const pairs=await Promise.all(intervals.map(async tf=>{
-   const res=await fetch("/api/market?symbol="+sym+"&interval="+tf,{cache:"no-store"});
-   const data=await res.json();if(!res.ok||!Array.isArray(data.candles)||!data.candles.length)throw new Error(tf+" data unavailable: "+(data.error||"empty response"));
-   return [tf,data];
-  }));
+  const blockedUntil=Number(sessionStorage.getItem(RATE_LIMIT_KEY)||0);
+  if(Date.now()<blockedUntil)throw new Error("Twelve Data rate-limit cooldown: please wait "+Math.ceil((blockedUntil-Date.now())/1000)+" seconds before retrying.");
+  const pairs=[];
+  for(const tf of intervals){
+   let data=readMarketCache(symbol,tf);
+   if(!data){
+    const res=await fetch("/api/market?symbol="+sym+"&interval="+tf,{cache:"no-store"});
+    data=await res.json();
+    if(res.status===429||data.data_status==="RATE_LIMITED"){
+     sessionStorage.setItem(RATE_LIMIT_KEY,String(Date.now()+60000));
+     throw new Error(tf+" rate limited: "+(data.error||"Twelve Data credit limit reached")+". Retry after 60 seconds.");
+    }
+    if(!res.ok||!Array.isArray(data.candles)||!data.candles.length)throw new Error(tf+" data unavailable: "+(data.error||"empty response"));
+    saveMarketCache(symbol,tf,data);
+   }
+   pairs.push([tf,data]);
+  }
   const frames=Object.fromEntries(pairs.map(([tf,d])=>[tf,d.candles]));
   const one=frames["1min"],last=one[one.length-1],total=Object.values(frames).reduce((n,a)=>n+a.length,0);
   const result=window.OPRoyalStrategy.analyze({frames});
@@ -128,7 +149,7 @@ async function loadMarket(){
   renderStrategy(result);
   updateSignalOutcomes(symbol,last);
   recordSignal(symbol,result,last);
-  $("message").textContent="Twelve Data candles loaded for all six timeframes. Provider candle timestamps shown above; edge cache may serve a recently cached response.";
+  $("message").textContent="All six timeframes ready. Browser cache is reused for 60 seconds; only missing/expired timeframes use provider credits.";
  }catch(e){
   $("signal").textContent="🟡 WAIT — DATA INCOMPLETE";
   $("connection").textContent="● DATA UNAVAILABLE";
