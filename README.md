@@ -52,6 +52,6 @@ Optional repository variable:
 
 - `OP_ROYAL_SYMBOL` — defaults to `XAU/USD`. Only one symbol is scanned per scheduled run to control provider usage.
 
-The workflow runs every five minutes when GitHub's scheduler is operating normally. GitHub may delay scheduled runs; this is not a guaranteed real-time or exchange-grade alert service. Each run requests six Twelve Data intervals for the selected symbol, so check your Twelve Data quota before enabling it. Telegram messages are deduplicated using GitHub Actions cache. No browser tab needs to remain open.
+The workflow runs every five minutes when GitHub's scheduler is operating normally. GitHub may delay scheduled runs; this is not a guaranteed real-time or exchange-grade alert service. Each run requests six Twelve Data intervals per configured symbol. The default three markets therefore use up to 18 candle requests every five minutes. Check your Twelve Data quota; reduce the symbol list if needed. This scanner sends sweep/MSS alerts only and does not validate entry/retest or place trades. Telegram messages are deduplicated using GitHub Actions cache. No browser tab needs to remain open.
 
 After adding all three secrets, open **Actions → OP ROYAL 24x7 Background Alerts → Run workflow** for the first test. A successful run with no detected event will report a scan summary in the job log; a detected event is sent to Telegram.

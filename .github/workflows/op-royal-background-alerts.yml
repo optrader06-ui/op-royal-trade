@@ -38,7 +38,7 @@ jobs:
           TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-          OP_ROYAL_SYMBOL: ${{ vars.OP_ROYAL_SYMBOL }}
+          OP_ROYAL_SYMBOLS: ${{ vars.OP_ROYAL_SYMBOLS }}
         run: node scripts/background-alerts.mjs
 
       - name: Save alert deduplication state
