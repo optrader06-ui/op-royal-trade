@@ -39,13 +39,24 @@ frames["30min"] = globalThis.OPRoyalStrategy.aggregateThirtyMinute(frames["15min
 const events = globalThis.OPRoyalStrategy.scanNotifications({ frames });
 const fresh = events.filter(event => !seen[event.key]);
 
+function formatCandleTime(value, timeZone) {
+  const iso = /^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$/.test(value)
+    ? value.replace(" ", "T") + "Z" : value;
+  const date = new Date(iso);
+  if (!Number.isFinite(date.getTime())) return value;
+  return new Intl.DateTimeFormat("en-IN", {
+    timeZone, day: "2-digit", month: "short", year: "numeric",
+    hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true
+  }).format(date);
+}
+
 for (const event of fresh) {
   const text = [
     "👑 OP ROYAL JARVIS · BACKGROUND ALERT",
     symbol,
     event.title,
     event.body,
-    "Candle (UTC): " + event.time,
+    "Timeframe: " + event.tf,\n    "Sweep / MSS candle time (IST): " + formatCandleTime(event.time, "Asia/Kolkata") + " IST",\n    "Candle time (UTC): " + formatCandleTime(event.time, "UTC") + " UTC",
     "Rule: closed-candle OHLC pattern; verify chart manually.",
     "No entry/retest signal. Analysis only."
   ].join("\n");
