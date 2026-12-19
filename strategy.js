@@ -63,13 +63,13 @@
     const chosen=mssCandidates.sort((a,b)=>String(b.mss.time).localeCompare(String(a.mss.time)))[0];
     const mss=chosen.mss, one=frames["1min"];
     if(!valid(one))return {...empty,steps:{...empty.steps,liquidity:sweep.dir+" sweep · "+sweep.time,mss:chosen.tf+" MSS · "+mss.time,displacement:"Confirmed · body ≥ 1.35× average"},reason:"1M entry candles unavailable; no entry can be validated."};
-    let retest=null;
-    for(let i=0;i<one.length;i++){
-      const c=one[i]; if(String(c.time)<=String(mss.time))continue;
-      const touches=c.low<=mss.zone.high&&c.high>=mss.zone.low;
-      const holds=sweep.dir==="BUY"?c.close>=mss.zone.low:c.close<=mss.zone.high;
-      if(touches&&holds){retest={c,index:i};}
-    }
+    // Only the newest 1M candle may validate an actionable retest.
+    // A historical touch must never create a stale entry after price has moved away.
+    const latestIndex=one.length-1, latest=one[latestIndex];
+    const touches=latest.low<=mss.zone.high&&latest.high>=mss.zone.low;
+    const holds=sweep.dir==="BUY"?latest.close>=mss.zone.low:latest.close<=mss.zone.high;
+    const retest=String(latest.time)>String(mss.time)&&touches&&holds
+      ?{c:latest,index:latestIndex}:null;
     const steps={liquidity:sweep.dir+" sweep · "+sweep.time,mss:chosen.tf+" MSS · "+mss.time,displacement:"Confirmed · body ≥ 1.35× average",retest:retest?"1M "+(mss.fvg&&mss.ob?"FVG / OB":mss.fvg?"FVG":"OB")+" retest · "+retest.c.time:"Waiting for 1M retest"};
     if(!retest)return {...empty,steps,reason:"Sweep, MSS and displacement confirmed. WAIT until price retests the 1M FVG / OB zone."};
     const entry=retest.c.close, dir=sweep.dir, sign=dir==="BUY"?1:-1;
