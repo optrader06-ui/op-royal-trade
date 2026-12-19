@@ -173,7 +173,7 @@
     const events = [];
     for (const [tf, label] of defs) {
       const bars = closedCandles(frames[tf], tf);
-      if (!valid(bars) || bars.length < 55) continue;
+      if (!valid(bars) || bars.length < 60) continue;
       const closes = bars.map(c => c.close);
       const e20 = emaLast(closes, 20), e50 = emaLast(closes, 50);
       if (e20 === null || e50 === null) continue;
@@ -181,23 +181,70 @@
       const trend = last < e20 && e20 < e50 ? "BEARISH"
         : last > e20 && e20 > e50 ? "BULLISH" : null;
       if (!trend) continue;
-      const sweep = findSweep(bars);
-      if (!sweep) continue;
-      // In a downtrend, a counter-trend rally takes BSL before bearish continuation.
-      // In an uptrend, a counter-trend dip takes SSL before bullish continuation.
-      const expectedSweep = trend === "BEARISH" ? "SELL" : "BUY";
-      if (sweep.dir !== expectedSweep) continue;
-      const mss = findMss(bars, sweep);
-      if (!mss || mss.index !== bars.length - 1 || mss.dir !== expectedSweep) continue;
+
+      const from = Math.max(2, bars.length - 50);
+      const pivotsHigh = [], pivotsLow = [];
+      for (let i = from; i < bars.length - 2; i++) {
+        if (pivotHigh(bars, i)) pivotsHigh.push(i);
+        if (pivotLow(bars, i)) pivotsLow.push(i);
+      }
+      let matched = null;
+      // The pullback's complete visible internal liquidity set is the pivot
+      // highs/lows formed after its base and before the final sweep.
+      if (trend === "BEARISH") {
+        for (let b = pivotsLow.length - 1; b >= 0 && !matched; b--) {
+          const base = pivotsLow[b];
+          const highs = pivotsHigh.filter(i => i > base);
+          if (!highs.length) continue;
+          const pool = Math.max(...highs.map(i => bars[i].high));
+          const protectedLow = Math.max(...pivotsLow.filter(i => i > base).map(i => bars[i].low));
+          if (!Number.isFinite(protectedLow)) continue;
+          for (let s = highs[highs.length - 1] + 1; s < bars.length - 1; s++) {
+            if (!(bars[s].high > pool && bars[s].close < pool)) continue;
+            const avg = bars.slice(Math.max(0, s - 20), s).reduce((sum,c)=>sum+body(c),0) / Math.max(1,Math.min(20,s));
+            for (let m = s + 1; m < bars.length; m++) {
+              const c = bars[m];
+              if (c.close < protectedLow && c.close < c.open && body(c) >= avg * 1.35) {
+                if (m === bars.length - 1) matched = {sweep:bars[s], mss:c, pools:highs.length, pool};
+                break;
+              }
+            }
+            if (matched) break;
+          }
+        }
+      } else {
+        for (let b = pivotsHigh.length - 1; b >= 0 && !matched; b--) {
+          const base = pivotsHigh[b];
+          const lows = pivotsLow.filter(i => i > base);
+          if (!lows.length) continue;
+          const pool = Math.min(...lows.map(i => bars[i].low));
+          const protectedHigh = Math.min(...pivotsHigh.filter(i => i > base).map(i => bars[i].high));
+          if (!Number.isFinite(protectedHigh)) continue;
+          for (let s = lows[lows.length - 1] + 1; s < bars.length - 1; s++) {
+            if (!(bars[s].low < pool && bars[s].close > pool)) continue;
+            const avg = bars.slice(Math.max(0, s - 20), s).reduce((sum,c)=>sum+body(c),0) / Math.max(1,Math.min(20,s));
+            for (let m = s + 1; m < bars.length; m++) {
+              const c = bars[m];
+              if (c.close > protectedHigh && c.close > c.open && body(c) >= avg * 1.35) {
+                if (m === bars.length - 1) matched = {sweep:bars[s], mss:c, pools:lows.length, pool};
+                break;
+              }
+            }
+            if (matched) break;
+          }
+        }
+      }
+      if (!matched) continue;
       const side = trend === "BEARISH" ? "BEARISH CONTINUATION" : "BULLISH CONTINUATION";
-      const pool = trend === "BEARISH" ? "BUY-SIDE LIQUIDITY (BSL)" : "SELL-SIDE LIQUIDITY (SSL)";
+      const poolName = trend === "BEARISH" ? "BUY-SIDE LIQUIDITY (BSL)" : "SELL-SIDE LIQUIDITY (SSL)";
       events.push({
-        key: "CONTINUATION|" + tf + "|" + trend + "|" + sweep.time + "|" + mss.time,
-        title: label + " " + side,
-        body: trend + " trend aligned (Close / EMA20 / EMA50). Counter-trend pullback swept " +
-          pool + " and a displacement-backed MSS confirmed continuation in the original trend direction.",
-        kind: "TREND_CONTINUATION", time: mss.time, tf: label, dir: expectedSweep,
-        trend, sweepTime: sweep.time, mssTime: mss.time
+        key: "CONTINUATION|" + tf + "|" + trend + "|" + matched.sweep.time + "|" + matched.mss.time,
+        title: label + " " + side + " · PULLBACK LIQUIDITY CLEARED",
+        body: trend + " trend aligned. All " + matched.pools + " detected internal pullback pivot pool(s) were cleared through " +
+          poolName + " (highest/lowest pool " + fmt(matched.pool) + "), followed by opposite-direction displacement + structure break.",
+        kind: "TREND_CONTINUATION", time: matched.mss.time, tf: label,
+        dir: trend === "BEARISH" ? "SELL" : "BUY", trend,
+        sweepTime: matched.sweep.time, mssTime: matched.mss.time, clearedPools: matched.pools
       });
     }
     return events;
