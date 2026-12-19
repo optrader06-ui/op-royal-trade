@@ -35,6 +35,7 @@
     const after=a.map((c,i)=>({c,i})).filter(x=>String(x.c.time)>=String(sweep.time));
     if(after.length<8)return null;
     const first=after[0].i;
+    let found=null;
     for(let i=first+2;i<a.length;i++){
       let level=null;
       for(let p=Math.max(first,i-35);p<i-2;p++){
@@ -53,9 +54,9 @@
       }
       const fvg=i>=2&&(sweep.dir==="BUY"?c.low>a[i-2].high:c.high<a[i-2].low);
       const zone=fvg?(sweep.dir==="BUY"?{low:a[i-2].high,high:c.low}:{low:c.high,high:a[i-2].low}):ob;
-      if(zone)return {dir:sweep.dir,level,time:c.time,index:i,zone,ob,fvg,extreme:sweep.extreme};
+      if(zone)found={dir:sweep.dir,level,time:c.time,index:i,zone,ob,fvg,extreme:sweep.extreme};
     }
-    return null;
+    return found;
   }
   function analyze(ctx) {
     const empty={verdict:"WAIT",direction:null,entry:null,sl:null,tp1:null,tp2:null,tp3:null,rr:null,
@@ -127,9 +128,9 @@
       const bars=closedCandles(frames[tf],tf);
       if(!valid(bars))continue;
       const sweep=findSweep(bars);
-      if(sweep&&sweep.index===bars.length-1){
+      if(sweep){
         sweeps.push({tf,label,sweep});
-        events.push({key:"SWEEP|"+tf+"|"+sweep.dir+"|"+sweep.time,title:label+" LIQUIDITY SWEEP "+sweep.dir,body:label+" closed candle swept "+sweep.dir==="BUY"?"sell-side liquidity and closed back above it.":"buy-side liquidity and closed back below it.",kind:"SWEEP",time:sweep.time,tf:label,dir:sweep.dir});
+        if(sweep.index===bars.length-1)events.push({key:"SWEEP|"+tf+"|"+sweep.dir+"|"+sweep.time,title:label+" LIQUIDITY SWEEP "+sweep.dir,body:label+" closed candle swept "+(sweep.dir==="BUY"?"sell-side liquidity and closed back above it.":"buy-side liquidity and closed back below it."),kind:"SWEEP",time:sweep.time,tf:label,dir:sweep.dir});
       }
     }
     const three=aggregateThreeMinute(frames["1min"]);
