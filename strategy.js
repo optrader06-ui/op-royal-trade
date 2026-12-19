@@ -157,5 +157,6 @@
     }
     return events;
   }
-  window.OPRoyalStrategy={analyze,fmt,findSweep,findMss,scanNotifications,aggregateThreeMinute,aggregateThirtyMinute};
+  const root = typeof window !== "undefined" ? window : globalThis;
+  root.OPRoyalStrategy={analyze,fmt,findSweep,findMss,scanNotifications,aggregateThreeMinute,aggregateThirtyMinute};
 })();
