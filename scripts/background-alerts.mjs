@@ -28,7 +28,13 @@ function formatCandleTime(value, timeZone) {
   }).format(date);
 }
 
+let lastApiRequestAt = 0;
+const apiRequestGapMs = 9000; // Keep below the user's 8-credits-per-minute limit.
+
 async function candles(symbol, interval) {
+  const waitMs = Math.max(0, apiRequestGapMs - (Date.now() - lastApiRequestAt));
+  if (waitMs > 0) await new Promise(resolve => setTimeout(resolve, waitMs));
+  lastApiRequestAt = Date.now();
   const url = new URL("https://api.twelvedata.com/time_series");
   url.search = new URLSearchParams({
     symbol, interval, outputsize: "120", timezone: "UTC", apikey: apiKey
