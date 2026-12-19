@@ -157,6 +157,51 @@
     }
     return events;
   }
+
+  // Continuation setup: established trend, counter-trend liquidity sweep,
+  // then a displacement-backed MSS back in the original trend direction.
+  function emaLast(values, period) {
+    if (values.length < period) return null;
+    const k = 2 / (period + 1);
+    let value = values.slice(0, period).reduce((a, b) => a + b, 0) / period;
+    for (const n of values.slice(period)) value = n * k + value * (1 - k);
+    return value;
+  }
+  function scanTrendContinuations(ctx) {
+    const frames = ctx?.frames || {};
+    const defs = [["1day","1D"],["4h","4H"],["1h","1H"],["15min","15M"],["5min","5M"]];
+    const events = [];
+    for (const [tf, label] of defs) {
+      const bars = closedCandles(frames[tf], tf);
+      if (!valid(bars) || bars.length < 55) continue;
+      const closes = bars.map(c => c.close);
+      const e20 = emaLast(closes, 20), e50 = emaLast(closes, 50);
+      if (e20 === null || e50 === null) continue;
+      const last = closes[closes.length - 1];
+      const trend = last < e20 && e20 < e50 ? "BEARISH"
+        : last > e20 && e20 > e50 ? "BULLISH" : null;
+      if (!trend) continue;
+      const sweep = findSweep(bars);
+      if (!sweep) continue;
+      // In a downtrend, a counter-trend rally takes BSL before bearish continuation.
+      // In an uptrend, a counter-trend dip takes SSL before bullish continuation.
+      const expectedSweep = trend === "BEARISH" ? "SELL" : "BUY";
+      if (sweep.dir !== expectedSweep) continue;
+      const mss = findMss(bars, sweep);
+      if (!mss || mss.index !== bars.length - 1 || mss.dir !== expectedSweep) continue;
+      const side = trend === "BEARISH" ? "BEARISH CONTINUATION" : "BULLISH CONTINUATION";
+      const pool = trend === "BEARISH" ? "BUY-SIDE LIQUIDITY (BSL)" : "SELL-SIDE LIQUIDITY (SSL)";
+      events.push({
+        key: "CONTINUATION|" + tf + "|" + trend + "|" + sweep.time + "|" + mss.time,
+        title: label + " " + side,
+        body: trend + " trend aligned (Close / EMA20 / EMA50). Counter-trend pullback swept " +
+          pool + " and a displacement-backed MSS confirmed continuation in the original trend direction.",
+        kind: "TREND_CONTINUATION", time: mss.time, tf: label, dir: expectedSweep,
+        trend, sweepTime: sweep.time, mssTime: mss.time
+      });
+    }
+    return events;
+  }
   const root = typeof window !== "undefined" ? window : globalThis;
-  root.OPRoyalStrategy={analyze,fmt,findSweep,findMss,scanNotifications,aggregateThreeMinute,aggregateThirtyMinute};
+  root.OPRoyalStrategy={analyze,fmt,findSweep,findMss,scanNotifications,scanTrendContinuations,aggregateThreeMinute,aggregateThirtyMinute};
 })();
