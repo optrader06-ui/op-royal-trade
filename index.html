@@ -29,7 +29,7 @@ footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 <main>
 <div class="toolbar">
 <select id="symbol" aria-label="Market"><option>XAU/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>NIFTY 50</option></select>
-<select id="interval" aria-label="Timeframe"><option value="5min">5 MIN</option><option value="15min">15 MIN</option><option value="1h">1 HOUR</option><option value="4h">4 HOUR</option><option value="1day">1 DAY</option></select>
+<select id="interval" aria-label="Timeframe"><option value="1min">1 MIN · ENTRY</option><option value="5min">5 MIN · MSS</option><option value="15min">15 MIN · MSS</option><option value="1h">1 HOUR · LIQUIDITY</option><option value="4h">4 HOUR · LIQUIDITY</option><option value="1day">1 DAY · LIQUIDITY</option></select>
 <button id="refresh">REFRESH MARKET DATA</button>
 </div>
 <section class="cards">
@@ -38,6 +38,7 @@ footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 <div class="card"><div class="label">Data status</div><div id="dataStatus" class="value" style="font-size:20px">UNAVAILABLE</div><div id="retrieved" class="small">Not connected</div></div>
 </section>
 <div id="signal" class="signal">🟡 WAIT — CHECKING STRATEGY</div>
+<div class="small" style="margin:0 2px 14px;line-height:1.6">OP ROYAL timeframe map: 1D / 4H / 1H = liquidity context · 15M / 5M = MSS confirmation · 1M = entry trigger. Current engine evaluates only the selected timeframe; full multi-timeframe confluence is not yet enabled.</div>
 <section class="layout">
 <div class="card"><div class="label">OP ROYAL validation engine</div><div class="statusline" id="strategyReason" style="margin-top:12px">Waiting for provider candles and strategy validation.</div>
 <div class="rules"><div class="rule">01 · Liquidity sweep<b id="stepSweep">Waiting</b></div><div class="rule">02 · Market structure shift<b id="stepMss">Waiting</b></div><div class="rule">03 · Displacement<b id="stepDisplacement">Waiting</b></div><div class="rule">04 · FVG retest<b id="stepRetest">Waiting</b></div></div>
@@ -84,7 +85,7 @@ async function loadMarket(){
     $("retrieved").textContent = "Retrieved: "+new Date(data.retrieved_at).toLocaleString();
     $("connection").textContent = "● PROVIDER CONNECTED";
     $("connection").style.color = "#57f2a8";
-    $("message").textContent = "Data received from Twelve Data. REST candle feed; not a guaranteed executable live quote.";
+    $("message").textContent = "Twelve Data REST candle feed. Current strategy check is single-timeframe only; multi-timeframe confluence is not yet validated.";
   } catch (error) {
     $("signal").textContent = "🟡 WAIT — DATA UNAVAILABLE";
     $("connection").textContent = "● DATA UNAVAILABLE";
