@@ -106,7 +106,8 @@ async function loadMarket(){
   $("message").textContent=e.message+" — no setup will be issued from incomplete timeframe data.";
  }finally{$("refresh").disabled=false;}
 }
-$("refresh").addEventListener("click",loadMarket);\n$("enableAlerts").addEventListener("click",enableNotifications);
+$("refresh").addEventListener("click",loadMarket);
+$("enableAlerts").addEventListener("click",enableNotifications);
 $("symbol").addEventListener("change",loadMarket);
 loadMarket();
 </script></body></html>
