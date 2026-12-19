@@ -58,7 +58,7 @@ for (const symbol of symbols) {
 
   for (const event of fresh) {
     const message = [
-      "👑 OP ROYAL JARVIS · MARKET ALERT",
+      `👑 OP ROYAL JARVIS · ${symbol} · ${event.tf} ${event.title}`,
       "Market: " + symbol,
       event.title,
       event.body,
