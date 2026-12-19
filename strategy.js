@@ -102,5 +102,48 @@
       details:["Sweep direction: "+dir,"MSS timeframe: "+chosen.tf,"Entry zone: "+fmt(mss.zone.low)+" – "+fmt(mss.zone.high),"SL: beyond 1M local structure / sweep extreme","TPs: nearest higher-timeframe candle extremes; fallback to R multiples where unavailable."],
       mtf:{sweep:sweeps.map(x=>x.tf).join(", "),mss:chosen.tf,entry:"1min"}};
   }
-  window.OPRoyalStrategy={analyze,fmt,findSweep,findMss};
+
+  const TF_MS={"1day":86400000,"4h":14400000,"1h":3600000,"30min":1800000,"15min":900000,"5min":300000,"3min":180000};
+  function closedCandles(a,tf,now=Date.now()){
+    return (a||[]).filter(c=>{const t=candleTimeMs(c.time);return Number.isFinite(t)&&t+TF_MS[tf]<=now;});
+  }
+  function aggregateThreeMinute(one){
+    const sorted=(one||[]).slice().sort((a,b)=>candleTimeMs(a.time)-candleTimeMs(b.time));
+    const groups=new Map();
+    for(const c of sorted){
+      const t=candleTimeMs(c.time);if(!Number.isFinite(t))continue;
+      const bucket=Math.floor(t/180000)*180000;
+      if(t+60000> Date.now())continue;
+      const key=String(bucket);let g=groups.get(key);
+      if(!g){g={time:new Date(bucket).toISOString().replace("T"," ").replace(".000Z",""),open:c.open,high:c.high,low:c.low,close:c.close,volume:Number(c.volume)||0,count:1};groups.set(key,g);}
+      else{g.high=Math.max(g.high,c.high);g.low=Math.min(g.low,c.low);g.close=c.close;g.volume+=Number(c.volume)||0;g.count++;}
+    }
+    return Array.from(groups.values()).filter(g=>g.count===3).sort((a,b)=>candleTimeMs(a.time)-candleTimeMs(b.time));
+  }
+  function scanNotifications(ctx){
+    const frames=ctx?.frames||{},events=[],sweepDefs=[["1day","1D"],["4h","4H"],["1h","1H"],["30min","30M"],["15min","15M"]];
+    const sweeps=[];
+    for(const [tf,label] of sweepDefs){
+      const bars=closedCandles(frames[tf],tf);
+      if(!valid(bars))continue;
+      const sweep=findSweep(bars);
+      if(sweep&&sweep.index===bars.length-1){
+        sweeps.push({tf,label,sweep});
+        events.push({key:"SWEEP|"+tf+"|"+sweep.dir+"|"+sweep.time,title:label+" LIQUIDITY SWEEP "+sweep.dir,body:label+" closed candle swept "+sweep.dir==="BUY"?"sell-side liquidity and closed back above it.":"buy-side liquidity and closed back below it.",kind:"SWEEP",time:sweep.time,tf:label,dir:sweep.dir});
+      }
+    }
+    const three=aggregateThreeMinute(frames["1min"]);
+    const ltf=[["3min","3M",three],["5min","5M",closedCandles(frames["5min"],"5min")]];
+    for(const [tf,label,bars] of ltf){
+      if(!valid(bars))continue;
+      for(const item of sweeps){
+        const mss=findMss(bars,item.sweep);
+        if(mss&&mss.index===bars.length-1){
+          events.push({key:"MSS|"+tf+"|"+item.tf+"|"+mss.dir+"|"+mss.time,title:label+" MSS "+mss.dir,body:label+" structure break + displacement after "+item.label+" liquidity sweep.",kind:"MSS",time:mss.time,tf:label,dir:mss.dir,sourceSweep:item.label});
+        }
+      }
+    }
+    return events;
+  }
+  window.OPRoyalStrategy={analyze,fmt,findSweep,findMss,scanNotifications,aggregateThreeMinute};
 })();
