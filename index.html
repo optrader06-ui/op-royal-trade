@@ -153,7 +153,10 @@ async function loadMarket(){
    $("count").textContent=String(total);
    throw new Error("Latest 1M candle is stale or has an invalid timestamp ("+candleTime+" UTC). Freshness limit is 5 minutes. No trade signal will be issued.");
   }
-  frames["30min"]=window.OPRoyalStrategy.aggregateThirtyMinute(frames["15min"]);\n  const alertEvents=window.OPRoyalStrategy.scanNotifications({frames});\n  alertEvents.forEach(event=>notifyStage(event.key,event.title,event.body));\n  const result=window.OPRoyalStrategy.analyze({frames});
+  frames["30min"]=window.OPRoyalStrategy.aggregateThirtyMinute(frames["15min"]);
+  const alertEvents=window.OPRoyalStrategy.scanNotifications({frames});
+  alertEvents.forEach(event=>notifyStage(event.key,event.title,event.body));
+  const result=window.OPRoyalStrategy.analyze({frames});
   $("price").textContent=last.close.toFixed(2);
   $("priceTime").textContent="1M provider candle: "+last.time+" UTC";
   $("count").textContent=String(total);
