@@ -23,7 +23,7 @@ footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 <body>
 <header><div><div class="brand">OP ROYAL <span>JARVIS</span></div><div class="sub">MULTI-TIMEFRAME LIQUIDITY • STRUCTURE • 1M EXECUTION</div></div><div id="connection" class="pill">● DATA NOT LOADED</div></header>
 <main>
-<div class="toolbar"><select id="symbol" aria-label="Market"><option>XAU/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>NIFTY 50</option></select><button id="refresh">REFRESH ALL TIMEFRAMES</button></div>
+<div class="toolbar"><select id="symbol" aria-label="Market"><option>XAU/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>NIFTY 50</option></select><button id="refresh">REFRESH ALL TIMEFRAMES</button><button id="enableAlerts" type="button">ENABLE NOTIFICATIONS</button></div>
 <section class="cards">
 <div class="card"><div class="label">Latest 1M provider close</div><div id="price" class="value">—</div><div id="priceTime" class="small">Waiting for market data</div></div>
 <div class="card"><div class="label">Candles loaded</div><div id="count" class="value">—</div><div class="small">Across six timeframes</div></div>
@@ -38,10 +38,27 @@ footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 <div class="card"><div class="label">Trade plan</div><div class="statusline" id="tradePlan" style="margin-top:12px">Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —</div><div class="small" style="margin-top:15px">No confirmation = NO TRADE. Analysis and alerts only; no broker execution.</div></div>
 </section>
 <div id="message" class="small" role="status" style="margin-top:14px">Provider candles are requested server-side. API key remains in Vercel environment variables.</div>
-</main><footer>OP ROYAL JARVIS • Rule-based OHLC validation • Verify prices and execution with your broker</footer>
+<div id="toast" role="status" aria-live="polite" style="display:none;position:fixed;right:16px;bottom:16px;z-index:50;max-width:340px;padding:14px 16px;border:1px solid #2c8058;border-radius:12px;background:#102b20;color:#8df5b8;box-shadow:0 8px 30px #0008"></div></main><footer>OP ROYAL JARVIS • Rule-based OHLC validation • Verify prices and execution with your broker</footer>
 <script>
 const $=id=>document.getElementById(id);
 const intervals=["1day","4h","1h","15min","5min","1min"];
+let notifiedStages=new Set(),toastTimer=null;
+function notifyStage(key,title,body){
+ if(notifiedStages.has(key))return;
+ notifiedStages.add(key);
+ const toast=$("toast");toast.textContent="✓ "+title+" — "+body;toast.style.display="block";
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display="none",6500);
+ if("Notification" in window && Notification.permission==="granted"){
+  try{new Notification("OP ROYAL JARVIS · "+title,{body,tag:key});}catch(e){}
+ }
+}
+async function enableNotifications(){
+ if(!("Notification" in window)){ $("message").textContent="Browser notifications are not supported here; in-dashboard alerts will still work.";return; }
+ try{
+  const permission=await Notification.requestPermission();
+  $("message").textContent=permission==="granted"?"Browser notifications enabled. You will be notified when each strategy stage confirms.": "Browser notifications not enabled; in-dashboard alerts remain active.";
+ }catch(e){$("message").textContent="Could not enable browser notifications; in-dashboard alerts remain active.";}
+}
 function renderStrategy(r){
  const f=v=>Number.isFinite(v)?v.toFixed(2):"—";
  $("signal").textContent=r.verdict==="WAIT"?"🟡 WAIT — NO VALIDATED SETUP":r.verdict+" — OP ROYAL SETUP";
@@ -89,7 +106,7 @@ async function loadMarket(){
   $("message").textContent=e.message+" — no setup will be issued from incomplete timeframe data.";
  }finally{$("refresh").disabled=false;}
 }
-$("refresh").addEventListener("click",loadMarket);
+$("refresh").addEventListener("click",loadMarket);\n$("enableAlerts").addEventListener("click",enableNotifications);
 $("symbol").addEventListener("change",loadMarket);
 loadMarket();
 </script></body></html>
