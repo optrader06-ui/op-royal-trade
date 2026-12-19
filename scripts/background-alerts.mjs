@@ -17,6 +17,39 @@ const fs = await import("node:fs/promises");
 let seen = {};
 try { seen = JSON.parse(await fs.readFile(statePath, "utf8")); } catch { seen = {}; }
 
+function trendFor(frame, interval) {
+  const duration = ({ "1day":86400000, "4h":14400000, "1h":3600000 })[interval];
+  const bars = (frame || []).filter(c => {
+    const raw = /^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$/.test(c.time) ? c.time.replace(" ","T")+"Z" : c.time;
+    const t = Date.parse(raw);
+    return Number.isFinite(t) && t + duration <= Date.now();
+  });
+  const closes = bars.map(c => c.close).filter(Number.isFinite);
+  if (closes.length < 50) return "UNAVAILABLE";
+  const ema = period => {
+    const k = 2 / (period + 1);
+    let value = closes.slice(0, period).reduce((a,b)=>a+b,0) / period;
+    for (const n of closes.slice(period)) value = n*k + value*(1-k);
+    return value;
+  };
+  const fast=ema(20), slow=ema(50), last=closes[closes.length-1];
+  if (last > fast && fast > slow) return "BULLISH";
+  if (last < fast && fast < slow) return "BEARISH";
+  return "SIDEWAYS / MIXED";
+}
+
+function marketBias(frames) {
+  const d1=trendFor(frames["1day"],"1day");
+  const h4=trendFor(frames["4h"],"4h");
+  const h1=trendFor(frames["1h"],"1h");
+  const dirs=[d1,h4,h1].filter(x=>x==="BULLISH"||x==="BEARISH");
+  let bias="NEUTRAL / MIXED";
+  if (dirs.length===3 && dirs.every(x=>x==="BULLISH")) bias="BULLISH";
+  else if (dirs.length===3 && dirs.every(x=>x==="BEARISH")) bias="BEARISH";
+  else if (dirs.length===2 && dirs[0]===dirs[1]) bias=dirs[0]+" (2/3)";
+  return {bias,d1,h4,h1};
+}
+
 function formatCandleTime(value, timeZone) {
   const iso = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)
     ? value.replace(" ", "T") + "Z" : value;
@@ -62,6 +95,7 @@ for (const symbol of symbols) {
     for (const interval of intervals) frames[interval] = await candles(symbol, interval);
     frames["30min"] = globalThis.OPRoyalStrategy.aggregateThirtyMinute(frames["15min"]);
     const events = globalThis.OPRoyalStrategy.scanNotifications({ frames });
+    const trend = marketBias(frames);
     const fresh = events.filter(event => !seen[symbol + "|" + event.key]);
     totalEvents += events.length;
     totalFresh += fresh.length;
@@ -73,6 +107,8 @@ for (const symbol of symbols) {
         event.title,
         event.body,
         "Timeframe: " + event.tf,
+        "Market bias: " + trend.bias,
+        "Trend: 1D " + trend.d1 + " | 4H " + trend.h4 + " | 1H " + trend.h1,
         "Candle time (IST): " + formatCandleTime(event.time, "Asia/Kolkata") + " IST",
         "Candle time (UTC): " + formatCandleTime(event.time, "UTC") + " UTC",
         "Rule: closed-candle OHLC pattern; verify chart manually.",
@@ -90,7 +126,7 @@ for (const symbol of symbols) {
       seen[symbol + "|" + event.key] = Date.now();
     }
     scannedSymbols++;
-    console.log(`Scanned ${symbol}: ${events.length} events, ${fresh.length} new alerts.`);
+    console.log(`Scanned ${symbol}: ${events.length} events, ${fresh.length} new alerts. Bias ${trend.bias}; 1D ${trend.d1}, 4H ${trend.h4}, 1H ${trend.h1}.`);
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     symbolErrors.push(`${symbol}: ${detail}`);
