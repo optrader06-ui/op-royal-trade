@@ -165,9 +165,10 @@ async function loadMarket(){
   $("message").textContent="All six timeframes ready. Browser cache is reused for 60 seconds; only missing/expired timeframes use provider credits.";
  }catch(e){
   $("signal").textContent="🟡 WAIT — DATA INCOMPLETE";
-  $("connection").textContent="● DATA UNAVAILABLE";
+  const stale=e.message.includes("Latest 1M candle is stale");
+  $("connection").textContent=stale?"● STALE MARKET DATA":"● DATA UNAVAILABLE";
   $("connection").style.color="#ffd84d";
-  $("dataStatus").textContent="UNAVAILABLE";
+  $("dataStatus").textContent=stale?"STALE":"UNAVAILABLE";
   $("strategyReason").textContent="Multi-timeframe analysis stopped because one or more required feeds failed.";
   $("tradePlan").innerHTML="Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —";
   $("message").textContent=e.message+" — no setup will be issued from incomplete timeframe data.";
