@@ -29,7 +29,7 @@ function formatCandleTime(value, timeZone) {
 }
 
 let lastApiRequestAt = 0;
-const apiRequestGapMs = 9000; // Keep below the user's 8-credits-per-minute limit.
+const apiRequestGapMs = 16000; // Conservative pacing: about 4 requests/minute.
 
 async function candles(symbol, interval) {
   const waitMs = Math.max(0, apiRequestGapMs - (Date.now() - lastApiRequestAt));
