@@ -180,4 +180,5 @@ $("symbol").addEventListener("change",loadMarket);
 $("clearHistory").addEventListener("click",()=>{if(confirm("Delete all saved OP ROYAL signal history from this browser?")){localStorage.removeItem(HISTORY_KEY);renderHistory();}});
 renderHistory();
 loadMarket();
+setInterval(()=>{if(!document.hidden)loadMarket();},60000);
 </script></body></html>
