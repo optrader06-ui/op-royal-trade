@@ -7,7 +7,7 @@
   // Twelve Data candle timestamps are requested in UTC and commonly omit the Z suffix.
   function candleTimeMs(value) {
     if (typeof value !== "string" || !value) return NaN;
-    const normalized = /^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$/.test(value)
+    const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(value)
       ? value.replace(" ", "T") + "Z" : value;
     return Date.parse(normalized);
   }
