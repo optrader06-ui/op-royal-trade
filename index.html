@@ -122,7 +122,9 @@ async function loadMarket(){
   $("retrieved").textContent="Fetched: "+new Date().toLocaleString();
   $("connection").textContent="● PROVIDER CONNECTED";
   $("connection").style.color="#57f2a8";
-  renderStrategy(result);\n  updateSignalOutcomes(symbol,last);\n  recordSignal(symbol,result,last);
+  renderStrategy(result);
+  updateSignalOutcomes(symbol,last);
+  recordSignal(symbol,result,last);
   $("message").textContent="Twelve Data candles loaded for all six timeframes. Provider candle timestamps shown above; edge cache may serve a recently cached response.";
  }catch(e){
   $("signal").textContent="🟡 WAIT — DATA INCOMPLETE";
@@ -136,6 +138,8 @@ async function loadMarket(){
 }
 $("refresh").addEventListener("click",loadMarket);
 $("enableAlerts").addEventListener("click",enableNotifications);
-$("symbol").addEventListener("change",loadMarket);\n$("clearHistory").addEventListener("click",()=>{if(confirm("Delete all saved OP ROYAL signal history from this browser?")){localStorage.removeItem(HISTORY_KEY);renderHistory();}});\nrenderHistory();
+$("symbol").addEventListener("change",loadMarket);
+$("clearHistory").addEventListener("click",()=>{if(confirm("Delete all saved OP ROYAL signal history from this browser?")){localStorage.removeItem(HISTORY_KEY);renderHistory();}});
+renderHistory();
 loadMarket();
 </script></body></html>
