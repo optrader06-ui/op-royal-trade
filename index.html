@@ -1,9 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#071018">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071018">
 <title>OP ROYAL JARVIS</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,Arial,sans-serif;background:#071018;color:#eaf2f7}
@@ -21,89 +19,77 @@ button{cursor:pointer;background:#123a2b;border-color:#246b4b;color:#57f2a8;font
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.rule{padding:11px;background:#09151d;border:1px solid #1d303b;border-radius:9px;font-size:12px}.rule b{display:block;margin-top:5px;color:#ffd84d}
 footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 @media(max-width:720px){header{padding:14px}.cards,.layout{grid-template-columns:1fr}main{padding:12px}.value{font-size:24px}}
-</style>
-<script src="/strategy.js" defer></script>
-</head>
+</style><script src="/strategy.js" defer></script></head>
 <body>
-<header><div><div class="brand">OP ROYAL <span>JARVIS</span></div><div class="sub">MARKET INTELLIGENCE • LIQUIDITY • STRUCTURE</div></div><div id="connection" class="pill">● DATA NOT LOADED</div></header>
+<header><div><div class="brand">OP ROYAL <span>JARVIS</span></div><div class="sub">MULTI-TIMEFRAME LIQUIDITY • STRUCTURE • 1M EXECUTION</div></div><div id="connection" class="pill">● DATA NOT LOADED</div></header>
 <main>
-<div class="toolbar">
-<select id="symbol" aria-label="Market"><option>XAU/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>NIFTY 50</option></select>
-<select id="interval" aria-label="Timeframe"><option value="1min">1 MIN · ENTRY</option><option value="5min">5 MIN · MSS</option><option value="15min">15 MIN · MSS</option><option value="1h">1 HOUR · LIQUIDITY</option><option value="4h">4 HOUR · LIQUIDITY</option><option value="1day">1 DAY · LIQUIDITY</option></select>
-<button id="refresh">REFRESH MARKET DATA</button>
-</div>
+<div class="toolbar"><select id="symbol" aria-label="Market"><option>XAU/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>NIFTY 50</option></select><button id="refresh">REFRESH ALL TIMEFRAMES</button></div>
 <section class="cards">
-<div class="card"><div class="label">Latest provider close</div><div id="price" class="value">—</div><div id="priceTime" class="small">Waiting for market data</div></div>
-<div class="card"><div class="label">Candles received</div><div id="count" class="value">—</div><div class="small">Twelve Data REST response</div></div>
-<div class="card"><div class="label">Data status</div><div id="dataStatus" class="value" style="font-size:20px">UNAVAILABLE</div><div id="retrieved" class="small">Not connected</div></div>
+<div class="card"><div class="label">Latest 1M provider close</div><div id="price" class="value">—</div><div id="priceTime" class="small">Waiting for market data</div></div>
+<div class="card"><div class="label">Candles loaded</div><div id="count" class="value">—</div><div class="small">Across six timeframes</div></div>
+<div class="card"><div class="label">Provider status</div><div id="dataStatus" class="value" style="font-size:20px">UNAVAILABLE</div><div id="retrieved" class="small">Not connected</div></div>
 </section>
-<div id="signal" class="signal">🟡 WAIT — CHECKING STRATEGY</div>
-<div class="small" style="margin:0 2px 14px;line-height:1.6">OP ROYAL timeframe map: 1D / 4H / 1H = liquidity context · 15M / 5M = MSS confirmation · 1M = entry trigger. Current engine evaluates only the selected timeframe; full multi-timeframe confluence is not yet enabled.</div>
+<div id="signal" class="signal">🟡 WAIT — CHECKING ALL TIMEFRAMES</div>
+<div class="small" style="margin:0 2px 14px;line-height:1.6">Strategy map: 1D / 4H / 1H liquidity sweep → 15M / 5M MSS + displacement → 1M FVG / OB retest entry. 3M is not used because it is not currently enabled in this provider integration.</div>
 <section class="layout">
 <div class="card"><div class="label">OP ROYAL validation engine</div><div class="statusline" id="strategyReason" style="margin-top:12px">Waiting for provider candles and strategy validation.</div>
-<div class="rules"><div class="rule">01 · Liquidity sweep<b id="stepSweep">Waiting</b></div><div class="rule">02 · Market structure shift<b id="stepMss">Waiting</b></div><div class="rule">03 · Displacement<b id="stepDisplacement">Waiting</b></div><div class="rule">04 · FVG retest<b id="stepRetest">Waiting</b></div></div>
-<div id="strategyDetails" class="small" style="margin-top:12px"></div><div class="rules" style="margin-top:10px"><div class="rule">05 · 15m directional filter<b id="bias15">Waiting</b></div><div class="rule">06 · 1h directional filter<b id="bias1h">Waiting</b></div></div></div>
-<div class="card"><div class="label">Trade plan</div><div class="statusline" id="tradePlan" style="margin-top:12px">Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —</div><div class="small" style="margin-top:15px">No confirmation = NO TRADE. No broker execution is enabled.</div></div>
+<div class="rules"><div class="rule">01 · HTF liquidity sweep<b id="stepSweep">Waiting</b></div><div class="rule">02 · MSS confirmation<b id="stepMss">Waiting</b></div><div class="rule">03 · Displacement<b id="stepDisplacement">Waiting</b></div><div class="rule">04 · 1M OB / FVG retest<b id="stepRetest">Waiting</b></div></div>
+<div id="strategyDetails" class="small" style="margin-top:12px"></div><div class="rules" style="margin-top:10px"><div class="rule">HTF source<b id="biasHtf">Waiting</b></div><div class="rule">MSS source<b id="biasMss">Waiting</b></div></div></div>
+<div class="card"><div class="label">Trade plan</div><div class="statusline" id="tradePlan" style="margin-top:12px">Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —</div><div class="small" style="margin-top:15px">No confirmation = NO TRADE. Analysis and alerts only; no broker execution.</div></div>
 </section>
-<div id="message" class="small" role="status" style="margin-top:14px">Add TWELVE_DATA_API_KEY to Vercel environment variables to enable the server-side data feed.</div>
-</main>
-<footer>OP ROYAL JARVIS • Analysis and alerts only • Verify prices with your broker before acting</footer>
+<div id="message" class="small" role="status" style="margin-top:14px">Provider candles are requested server-side. API key remains in Vercel environment variables.</div>
+</main><footer>OP ROYAL JARVIS • Rule-based OHLC validation • Verify prices and execution with your broker</footer>
 <script>
-const $ = (id) => document.getElementById(id);
-function renderStrategy(result) {
-  const fmt = (v) => Number.isFinite(v) ? v.toFixed(2) : "—";
-  $("signal").textContent = result.verdict === "WAIT" ? "🟡 WAIT — NO VALIDATED SETUP" : (result.verdict + " — OP ROYAL SETUP");
-  $("strategyReason").textContent = result.reason || "No strategy confirmation.";
-  $("stepSweep").textContent = result.steps?.sweep || "Not confirmed";
-  $("stepMss").textContent = result.steps?.mss || "Not confirmed";
-  $("stepDisplacement").textContent = result.steps?.displacement || "Not confirmed";
-  $("stepRetest").textContent = result.steps?.retest || "Not confirmed";
-  $("strategyDetails").textContent = (result.details || []).join(" • ");
-  $("bias15").textContent = result.mtf?.m15 || "Unavailable";
-  $("bias1h").textContent = result.mtf?.h1 || "Unavailable";
-  $("tradePlan").innerHTML = result.verdict === "WAIT"
-    ? "Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —"
-    : "Entry: " + fmt(result.entry) + "<br>Stop loss: " + fmt(result.sl) +
-      "<br>TP1: " + fmt(result.tp1) + " · TP2: " + fmt(result.tp2) +
-      " · TP3: " + fmt(result.tp3) + "<br>Risk : Reward: " + result.rr;
+const $=id=>document.getElementById(id);
+const intervals=["1day","4h","1h","15min","5min","1min"];
+function renderStrategy(r){
+ const f=v=>Number.isFinite(v)?v.toFixed(2):"—";
+ $("signal").textContent=r.verdict==="WAIT"?"🟡 WAIT — NO VALIDATED SETUP":r.verdict+" — OP ROYAL SETUP";
+ $("strategyReason").textContent=r.reason||"No confirmation.";
+ $("stepSweep").textContent=r.steps?.liquidity||"Not confirmed";
+ $("stepMss").textContent=r.steps?.mss||"Not confirmed";
+ $("stepDisplacement").textContent=r.steps?.displacement||"Not confirmed";
+ $("stepRetest").textContent=r.steps?.retest||"Not confirmed";
+ $("strategyDetails").textContent=(r.details||[]).join(" • ");
+ $("biasHtf").textContent=r.mtf?.sweep||"Waiting";
+ $("biasMss").textContent=r.mtf?.mss||"Waiting";
+ $("tradePlan").innerHTML=r.verdict==="WAIT"?"Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —":
+ "Entry: "+f(r.entry)+"<br>Stop loss: "+f(r.sl)+"<br>TP1: "+f(r.tp1)+" · TP2: "+f(r.tp2)+" · TP3: "+f(r.tp3)+"<br>Risk : Reward: "+r.rr;
 }
 async function loadMarket(){
-  const symbol = $("symbol").value;
-  const interval = $("interval").value;
-  $("message").textContent = "Requesting timestamped provider data…";
-  $("connection").textContent = "● CONNECTING";
-  try {
-    const response = await fetch("/api/market?symbol="+encodeURIComponent(symbol)+"&interval="+encodeURIComponent(interval), {cache:"no-store"});
-    const data = await response.json();
-    if (!response.ok) throw new Error(data.error || "Market data unavailable");
-    const candles = data.candles || [];
-    const last = candles[candles.length - 1];
-    if (!last) throw new Error("Provider returned no candles");
-    const sym = encodeURIComponent(symbol);
-    const [h1, m15] = await Promise.all([
-      fetch("/api/market?symbol="+sym+"&interval=1h",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok||!d.candles?.length)throw new Error(d.error||"1h confirmation data unavailable");return d.candles;}),
-      interval === "15min" ? Promise.resolve(candles) : fetch("/api/market?symbol="+sym+"&interval=15min",{cache:"no-store"}).then(async r=>{const d=await r.json();if(!r.ok||!d.candles?.length)throw new Error(d.error||"15m confirmation data unavailable");return d.candles;})
-    ]);
-    $("price").textContent = last.close.toFixed(2);
-    renderStrategy(window.OPRoyalStrategy.analyze(candles,{m15,h1}));
-    $("priceTime").textContent = "Provider candle: "+last.time+" UTC";
-    $("count").textContent = String(candles.length);
-    $("dataStatus").textContent = data.data_status;
-    $("retrieved").textContent = "Retrieved: "+new Date(data.retrieved_at).toLocaleString();
-    $("connection").textContent = "● PROVIDER CONNECTED";
-    $("connection").style.color = "#57f2a8";
-    $("message").textContent = "Twelve Data REST candle feed. Current strategy check is single-timeframe only; multi-timeframe confluence is not yet validated.";
-  } catch (error) {
-    $("signal").textContent = "🟡 WAIT — DATA UNAVAILABLE";
-    $("connection").textContent = "● DATA UNAVAILABLE";
-    $("dataStatus").textContent = "UNAVAILABLE";
-    $("message").textContent = error.message+" — check the Vercel environment variable and provider plan.";
-  }
+ const symbol=$("symbol").value,sym=encodeURIComponent(symbol);
+ $("message").textContent="Loading 1D, 4H, 1H, 15M, 5M and 1M candles. Please wait…";
+ $("connection").textContent="● CONNECTING";
+ $("refresh").disabled=true;
+ try{
+  const pairs=await Promise.all(intervals.map(async tf=>{
+   const res=await fetch("/api/market?symbol="+sym+"&interval="+tf,{cache:"no-store"});
+   const data=await res.json();if(!res.ok||!Array.isArray(data.candles)||!data.candles.length)throw new Error(tf+" data unavailable: "+(data.error||"empty response"));
+   return [tf,data];
+  }));
+  const frames=Object.fromEntries(pairs.map(([tf,d])=>[tf,d.candles]));
+  const one=frames["1min"],last=one[one.length-1],total=Object.values(frames).reduce((n,a)=>n+a.length,0);
+  const result=window.OPRoyalStrategy.analyze({frames});
+  $("price").textContent=last.close.toFixed(2);
+  $("priceTime").textContent="1M provider candle: "+last.time+" UTC";
+  $("count").textContent=String(total);
+  $("dataStatus").textContent="PROVIDER REST";
+  $("retrieved").textContent="Fetched: "+new Date().toLocaleString();
+  $("connection").textContent="● PROVIDER CONNECTED";
+  $("connection").style.color="#57f2a8";
+  renderStrategy(result);
+  $("message").textContent="Twelve Data candles loaded for all six timeframes. Provider candle timestamps shown above; edge cache may serve a recently cached response.";
+ }catch(e){
+  $("signal").textContent="🟡 WAIT — DATA INCOMPLETE";
+  $("connection").textContent="● DATA UNAVAILABLE";
+  $("connection").style.color="#ffd84d";
+  $("dataStatus").textContent="UNAVAILABLE";
+  $("strategyReason").textContent="Multi-timeframe analysis stopped because one or more required feeds failed.";
+  $("tradePlan").innerHTML="Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —";
+  $("message").textContent=e.message+" — no setup will be issued from incomplete timeframe data.";
+ }finally{$("refresh").disabled=false;}
 }
-$("refresh").addEventListener("click", loadMarket);
-$("symbol").addEventListener("change", loadMarket);
-$("interval").addEventListener("change", loadMarket);
+$("refresh").addEventListener("click",loadMarket);
+$("symbol").addEventListener("change",loadMarket);
 loadMarket();
-</script>
-</body>
-</html>
+</script></body></html>
