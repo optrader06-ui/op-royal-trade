@@ -21,16 +21,16 @@ footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 @media(max-width:720px){header{padding:14px}.cards,.layout{grid-template-columns:1fr}main{padding:12px}.value{font-size:24px}}
 </style><script src="/strategy.js" defer></script></head>
 <body>
-<header><div><div class="brand">OP ROYAL <span>JARVIS</span></div><div class="sub">MULTI-TIMEFRAME LIQUIDITY • STRUCTURE • 1M EXECUTION</div></div><div id="connection" class="pill">● DATA NOT LOADED</div></header>
+<header><div><div class="brand">OP ROYAL <span>JARVIS</span></div><div class="sub">HTF LIQUIDITY SWEEP • LTF MSS ALERT MONITOR</div></div><div id="connection" class="pill">● DATA NOT LOADED</div></header>
 <main>
 <div class="toolbar"><select id="symbol" aria-label="Market"><option>XAU/USD</option><option>BTC/USD</option><option>ETH/USD</option><option>NIFTY 50</option></select><button id="refresh">REFRESH ALL TIMEFRAMES</button><button id="enableAlerts" type="button">ENABLE NOTIFICATIONS</button></div>
 <section class="cards">
 <div class="card"><div class="label">Latest 1M provider close</div><div id="price" class="value">—</div><div id="priceTime" class="small">Waiting for market data</div></div>
-<div class="card"><div class="label">Candles loaded</div><div id="count" class="value">—</div><div class="small">Across six timeframes</div></div>
+<div class="card"><div class="label">Candles loaded</div><div id="count" class="value">—</div><div class="small">Across six provider feeds</div></div>
 <div class="card"><div class="label">Provider status</div><div id="dataStatus" class="value" style="font-size:20px">UNAVAILABLE</div><div id="retrieved" class="small">Not connected</div></div>
 </section>
 <div id="signal" class="signal">🟡 WAIT — CHECKING ALL TIMEFRAMES</div>
-<div class="small" style="margin:0 2px 14px;line-height:1.6">Strategy map: 1D / 4H / 1H liquidity sweep → 15M / 5M MSS + displacement → 1M FVG / OB retest entry. 3M is not used because it is not currently enabled in this provider integration.</div>
+<div class="small" style="margin:0 2px 14px;line-height:1.6">Alert rules only: 1D / 4H / 1H / 30M / 15M closed-candle liquidity sweep; 3M / 5M closed-candle MSS after a detected higher-timeframe sweep. 30M is aggregated from 15M candles and 3M from 1M candles to avoid extra provider requests. No entry or retest notifications.</div>
 <section class="layout">
 <div class="card"><div class="label">OP ROYAL validation engine</div><div class="statusline" id="strategyReason" style="margin-top:12px">Waiting for provider candles and strategy validation.</div>
 <div class="rules"><div class="rule">01 · HTF liquidity sweep<b id="stepSweep">Waiting</b></div><div class="rule">02 · MSS confirmation<b id="stepMss">Waiting</b></div><div class="rule">03 · Displacement<b id="stepDisplacement">Waiting</b></div><div class="rule">04 · 1M OB / FVG retest<b id="stepRetest">Waiting</b></div></div>
@@ -58,7 +58,7 @@ async function enableNotifications(){
  if(!("Notification" in window)){ $("message").textContent="Browser notifications are not supported here; in-dashboard alerts will still work.";return; }
  try{
   const permission=await Notification.requestPermission();
-  $("message").textContent=permission==="granted"?"Browser notifications enabled. You will be notified when each strategy stage confirms.": "Browser notifications not enabled; in-dashboard alerts remain active.";
+  $("message").textContent=permission==="granted"?"Browser notifications enabled for 1D/4H/1H/30M/15M sweeps and 3M/5M MSS only.":"Browser notifications not enabled; in-dashboard alerts remain active.";
  }catch(e){$("message").textContent="Could not enable browser notifications; in-dashboard alerts remain active.";}
 }
 const HISTORY_KEY="opRoyalJarvisTradeHistoryV1";
@@ -151,7 +151,7 @@ async function loadMarket(){
    $("count").textContent=String(total);
    throw new Error("Latest 1M candle is stale or has an invalid timestamp ("+candleTime+" UTC). Freshness limit is 5 minutes. No trade signal will be issued.");
   }
-  const result=window.OPRoyalStrategy.analyze({frames});
+  frames["30min"]=window.OPRoyalStrategy.aggregateThirtyMinute(frames["15min"]);\n  const alertEvents=window.OPRoyalStrategy.scanNotifications({frames});\n  alertEvents.forEach(event=>notifyStage(event.key,event.title,event.body));\n  const result=window.OPRoyalStrategy.analyze({frames});
   $("price").textContent=last.close.toFixed(2);
   $("priceTime").textContent="1M provider candle: "+last.time+" UTC";
   $("count").textContent=String(total);
@@ -162,7 +162,7 @@ async function loadMarket(){
   renderStrategy(result);
   updateSignalOutcomes(symbol,last);
   recordSignal(symbol,result,last);
-  $("message").textContent="All six timeframes ready. Browser cache is reused for 60 seconds; only missing/expired timeframes use provider credits.";
+  $("message").textContent="Sweep/MSS monitor active: 1D, 4H, 1H, 30M, 15M sweeps + 3M, 5M MSS. 30M and 3M are aggregated locally; provider cache is reused for 60 seconds.";
  }catch(e){
   $("signal").textContent="🟡 WAIT — DATA INCOMPLETE";
   const stale=e.message.includes("Latest 1M candle is stale");
