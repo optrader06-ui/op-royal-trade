@@ -37,6 +37,7 @@ footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 <div id="strategyDetails" class="small" style="margin-top:12px"></div><div class="rules" style="margin-top:10px"><div class="rule">HTF source<b id="biasHtf">Waiting</b></div><div class="rule">MSS source<b id="biasMss">Waiting</b></div></div></div>
 <div class="card"><div class="label">Trade plan</div><div class="statusline" id="tradePlan" style="margin-top:12px">Entry: —<br>Stop loss: —<br>TP1 / TP2 / TP3: —<br>Risk : Reward: —</div><div class="small" style="margin-top:15px">No confirmation = NO TRADE. Analysis and alerts only; no broker execution.</div></div>
 </section>
+<section class="card" style="margin-top:14px"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><div class="label">Trade / Signal History</div><div class="small">Saved on this browser · survives refresh</div></div><button id="clearHistory" type="button">CLEAR HISTORY</button></div><div id="historySummary" class="small" style="margin:12px 0">No saved setups yet.</div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;min-width:760px"><thead><tr style="color:#91a5b1;text-align:left"><th style="padding:9px">Time / Symbol</th><th>Side</th><th>Entry</th><th>SL</th><th>TP1 / TP2 / TP3</th><th>Status</th></tr></thead><tbody id="historyRows"><tr><td colspan="6" style="padding:10px;color:#91a5b1">No setups recorded.</td></tr></tbody></table></div><div class="small" style="margin-top:10px">These are strategy-generated signals, not proof of an executed broker trade. History is stored locally in this browser; clearing browser site data or changing devices may remove it.</div></section>
 <div id="message" class="small" role="status" style="margin-top:14px">Provider candles are requested server-side. API key remains in Vercel environment variables.</div>
 <div id="toast" role="status" aria-live="polite" style="display:none;position:fixed;right:16px;bottom:16px;z-index:50;max-width:340px;padding:14px 16px;border:1px solid #2c8058;border-radius:12px;background:#102b20;color:#8df5b8;box-shadow:0 8px 30px #0008"></div></main><footer>OP ROYAL JARVIS • Rule-based OHLC validation • Verify prices and execution with your broker</footer>
 <script>
@@ -58,6 +59,33 @@ async function enableNotifications(){
   const permission=await Notification.requestPermission();
   $("message").textContent=permission==="granted"?"Browser notifications enabled. You will be notified when each strategy stage confirms.": "Browser notifications not enabled; in-dashboard alerts remain active.";
  }catch(e){$("message").textContent="Could not enable browser notifications; in-dashboard alerts remain active.";}
+}
+const HISTORY_KEY="opRoyalJarvisTradeHistoryV1";
+function readHistory(){try{const v=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]");return Array.isArray(v)?v:[];}catch(e){return[];}}
+function writeHistory(rows){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(rows.slice(0,500)));}catch(e){$("message").textContent="History could not be saved: browser storage unavailable or full.";}}
+function money(v){return Number.isFinite(Number(v))?Number(v).toFixed(2):"—";}
+function renderHistory(){
+ const rows=readHistory(),open=rows.filter(x=>x.status==="OPEN").length,wins=rows.filter(x=>["TP1 HIT","TP2 HIT","TP3 HIT"].includes(x.status)).length,losses=rows.filter(x=>x.status==="SL HIT").length;
+ $("historySummary").textContent=rows.length+" saved signals · "+open+" open · "+wins+" target hit · "+losses+" stop hit";
+ $("historyRows").innerHTML=rows.length?rows.map(x=>"<tr style='border-top:1px solid #203541'><td style='padding:9px'>"+x.createdAt+"<br>"+x.symbol+"</td><td>"+x.direction+"</td><td>"+money(x.entry)+"</td><td>"+money(x.sl)+"</td><td>"+money(x.tp1)+" / "+money(x.tp2)+" / "+money(x.tp3)+"</td><td>"+x.status+"</td></tr>").join(""):"<tr><td colspan='6' style='padding:10px;color:#91a5b1'>No setups recorded.</td></tr>";
+}
+function recordSignal(symbol,r,last){
+ if(!r||!["BUY","SELL"].includes(r.verdict)||![r.entry,r.sl,r.tp1,r.tp2,r.tp3].every(Number.isFinite))return;
+ const rows=readHistory(),key=[symbol,r.verdict,r.entry,r.sl,r.tp1,r.tp2,r.tp3].map(String).join("|");
+ if(rows.some(x=>x.key===key))return;
+ rows.unshift({key,symbol,direction:r.verdict,entry:r.entry,sl:r.sl,tp1:r.tp1,tp2:r.tp2,tp3:r.tp3,status:"OPEN",createdAt:new Date().toLocaleString(),createdCandle:last.time,lastCheckedCandle:last.time});
+ writeHistory(rows);renderHistory();
+}
+function updateSignalOutcomes(symbol,last){
+ const rows=readHistory();let changed=false;
+ for(const x of rows){
+  if(x.symbol!==symbol||x.status!=="OPEN"||String(last.time)<=String(x.createdCandle)||String(last.time)<=String(x.lastCheckedCandle||""))continue;
+  const stop=x.direction==="BUY"?last.low<=x.sl:last.high>=x.sl;
+  const hits=x.direction==="BUY"?[last.high>=x.tp1,last.high>=x.tp2,last.high>=x.tp3]:[last.low<=x.tp1,last.low<=x.tp2,last.low<=x.tp3];
+  if(stop)x.status="SL HIT";else if(hits[2])x.status="TP3 HIT";else if(hits[1])x.status="TP2 HIT";else if(hits[0])x.status="TP1 HIT";
+  x.lastCheckedCandle=last.time;changed=true;
+ }
+ if(changed){writeHistory(rows);renderHistory();}
 }
 function renderStrategy(r){
  const f=v=>Number.isFinite(v)?v.toFixed(2):"—";
@@ -95,6 +123,8 @@ async function loadMarket(){
   $("connection").textContent="● PROVIDER CONNECTED";
   $("connection").style.color="#57f2a8";
   renderStrategy(result);
+  updateSignalOutcomes(symbol,last);
+  recordSignal(symbol,result,last);
   $("message").textContent="Twelve Data candles loaded for all six timeframes. Provider candle timestamps shown above; edge cache may serve a recently cached response.";
  }catch(e){
   $("signal").textContent="🟡 WAIT — DATA INCOMPLETE";
@@ -109,5 +139,7 @@ async function loadMarket(){
 $("refresh").addEventListener("click",loadMarket);
 $("enableAlerts").addEventListener("click",enableNotifications);
 $("symbol").addEventListener("change",loadMarket);
+$("clearHistory").addEventListener("click",()=>{if(confirm("Delete all saved OP ROYAL signal history from this browser?")){localStorage.removeItem(HISTORY_KEY);renderHistory();}});
+renderHistory();
 loadMarket();
 </script></body></html>
