@@ -45,9 +45,11 @@ footer{color:#718894;text-align:center;padding:20px;font-size:11px}
 const $=id=>document.getElementById(id);
 const intervals=["1day","4h","1h","15min","5min","1min"];
 let notifiedStages=new Set(),toastTimer=null;
+try{notifiedStages=new Set(JSON.parse(localStorage.getItem("opRoyalSweepMssAlertsSeenV1")||"[]"));}catch(e){notifiedStages=new Set();}
 function notifyStage(key,title,body){
  if(notifiedStages.has(key))return;
  notifiedStages.add(key);
+ try{localStorage.setItem("opRoyalSweepMssAlertsSeenV1",JSON.stringify(Array.from(notifiedStages).slice(-300)));}catch(e){}
  const toast=$("toast");toast.textContent="✓ "+title+" — "+body;toast.style.display="block";
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display="none",6500);
  if("Notification" in window && Notification.permission==="granted"){
