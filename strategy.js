@@ -121,11 +121,22 @@
     }
     return Array.from(groups.values()).filter(g=>g.count===3).sort((a,b)=>candleTimeMs(a.time)-candleTimeMs(b.time));
   }
+  function aggregateThirtyMinute(fifteen){
+    const groups=new Map();
+    for(const c of (fifteen||[]).slice().sort((a,b)=>candleTimeMs(a.time)-candleTimeMs(b.time))){
+      const t=candleTimeMs(c.time);if(!Number.isFinite(t)||t+900000>Date.now())continue;
+      const bucket=Math.floor(t/1800000)*1800000,key=String(bucket);let g=groups.get(key);
+      if(!g){g={time:new Date(bucket).toISOString().replace("T"," ").replace(".000Z",""),open:c.open,high:c.high,low:c.low,close:c.close,volume:Number(c.volume)||0,count:1};groups.set(key,g);}
+      else{g.high=Math.max(g.high,c.high);g.low=Math.min(g.low,c.low);g.close=c.close;g.volume+=Number(c.volume)||0;g.count++;}
+    }
+    return Array.from(groups.values()).filter(g=>g.count===2).sort((a,b)=>candleTimeMs(a.time)-candleTimeMs(b.time));
+  }
   function scanNotifications(ctx){
     const frames=ctx?.frames||{},events=[],sweepDefs=[["1day","1D"],["4h","4H"],["1h","1H"],["30min","30M"],["15min","15M"]];
+    const scanFrames={...frames,"30min":aggregateThirtyMinute(frames["15min"])};
     const sweeps=[];
     for(const [tf,label] of sweepDefs){
-      const bars=closedCandles(frames[tf],tf);
+      const bars=closedCandles(scanFrames[tf],tf);
       if(!valid(bars))continue;
       const sweep=findSweep(bars);
       if(sweep){
@@ -146,5 +157,5 @@
     }
     return events;
   }
-  window.OPRoyalStrategy={analyze,fmt,findSweep,findMss,scanNotifications,aggregateThreeMinute};
+  window.OPRoyalStrategy={analyze,fmt,findSweep,findMss,scanNotifications,aggregateThreeMinute,aggregateThirtyMinute};
 })();
