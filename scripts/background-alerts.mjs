@@ -94,7 +94,10 @@ for (const symbol of symbols) {
     const frames = {};
     for (const interval of intervals) frames[interval] = await candles(symbol, interval);
     frames["30min"] = globalThis.OPRoyalStrategy.aggregateThirtyMinute(frames["15min"]);
-    const events = [\n      ...globalThis.OPRoyalStrategy.scanNotifications({ frames }),\n      ...globalThis.OPRoyalStrategy.scanTrendContinuations({ frames })\n    ];
+    const events = [
+      ...globalThis.OPRoyalStrategy.scanNotifications({ frames }),
+      ...globalThis.OPRoyalStrategy.scanTrendContinuations({ frames })
+    ];
     const trend = marketBias(frames);
     const fresh = events.filter(event => !seen[symbol + "|" + event.key]);
     totalEvents += events.length;
