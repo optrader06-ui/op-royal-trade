@@ -194,12 +194,12 @@
       if (trend === "BEARISH") {
         for (let b = pivotsLow.length - 1; b >= 0 && !matched; b--) {
           const base = pivotsLow[b];
-          const highs = pivotsHigh.filter(i => i > base);
-          if (!highs.length) continue;
-          const pool = Math.max(...highs.map(i => bars[i].high));
-          const protectedLow = Math.max(...pivotsLow.filter(i => i > base).map(i => bars[i].low));
-          if (!Number.isFinite(protectedLow)) continue;
-          for (let s = highs[highs.length - 1] + 1; s < bars.length - 1; s++) {
+          for (let s = base + 3; s < bars.length - 1; s++) {
+            const highs = pivotsHigh.filter(i => i > base && i < s);
+            const pullbackLows = pivotsLow.filter(i => i > base && i < s);
+            if (!highs.length || !pullbackLows.length) continue;
+            const pool = Math.max(...highs.map(i => bars[i].high));
+            const protectedLow = Math.max(...pullbackLows.map(i => bars[i].low));
             if (!(bars[s].high > pool && bars[s].close < pool)) continue;
             const avg = bars.slice(Math.max(0, s - 20), s).reduce((sum,c)=>sum+body(c),0) / Math.max(1,Math.min(20,s));
             for (let m = s + 1; m < bars.length; m++) {
@@ -215,12 +215,12 @@
       } else {
         for (let b = pivotsHigh.length - 1; b >= 0 && !matched; b--) {
           const base = pivotsHigh[b];
-          const lows = pivotsLow.filter(i => i > base);
-          if (!lows.length) continue;
-          const pool = Math.min(...lows.map(i => bars[i].low));
-          const protectedHigh = Math.min(...pivotsHigh.filter(i => i > base).map(i => bars[i].high));
-          if (!Number.isFinite(protectedHigh)) continue;
-          for (let s = lows[lows.length - 1] + 1; s < bars.length - 1; s++) {
+          for (let s = base + 3; s < bars.length - 1; s++) {
+            const lows = pivotsLow.filter(i => i > base && i < s);
+            const pullbackHighs = pivotsHigh.filter(i => i > base && i < s);
+            if (!lows.length || !pullbackHighs.length) continue;
+            const pool = Math.min(...lows.map(i => bars[i].low));
+            const protectedHigh = Math.min(...pullbackHighs.map(i => bars[i].high));
             if (!(bars[s].low < pool && bars[s].close > pool)) continue;
             const avg = bars.slice(Math.max(0, s - 20), s).reduce((sum,c)=>sum+body(c),0) / Math.max(1,Math.min(20,s));
             for (let m = s + 1; m < bars.length; m++) {
