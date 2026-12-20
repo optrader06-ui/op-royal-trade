@@ -250,5 +250,5 @@
     return events;
   }
   const root = typeof window !== "undefined" ? window : globalThis;
-  root.OPRoyalStrategy={analyze,fmt,findSweep,findMss,scanNotifications,scanTrendContinuations,aggregateThreeMinute,aggregateThirtyMinute};
+  root.OPRoyalStrategy={analyze,fmt,findSweep,findMss,scanNotifications,scanTrendContinuations,aggregateThreeMinute,aggregateThirtyMinute,analyzeOrderIntelligence};
 })();
