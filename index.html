@@ -43,7 +43,8 @@ footer{color:#718894;text-align:center;padding:20px;font-size:11px}
  </div>
  <div id="oiLevels" class="statusline" style="margin-top:12px">Waiting for 5M volume data.</div>
  <div class="small" style="margin-top:12px">Important: CVD here is an OHLCV directional-volume estimate, not true bid/ask delta. Repeated tests are price-bin heuristics. Resting orders, iceberg orders, participant identity and global institutional positions cannot be confirmed from Twelve Data candles. Exchange order-book/footprint feeds are required for stronger evidence.</div>
-</section>\n<section class="layout">
+</section>
+<section class="layout">
 <div class="card"><div class="label">OP ROYAL validation engine</div><div class="statusline" id="strategyReason" style="margin-top:12px">Waiting for provider candles and strategy validation.</div>
 <div class="rules"><div class="rule">01 · HTF liquidity sweep<b id="stepSweep">Waiting</b></div><div class="rule">02 · MSS confirmation<b id="stepMss">Waiting</b></div><div class="rule">03 · Displacement<b id="stepDisplacement">Waiting</b></div><div class="rule">04 · 1M OB / FVG retest<b id="stepRetest">Waiting</b></div></div>
 <div id="strategyDetails" class="small" style="margin-top:12px"></div><div class="rules" style="margin-top:10px"><div class="rule">HTF source<b id="biasHtf">Waiting</b></div><div class="rule">MSS source<b id="biasMss">Waiting</b></div></div></div>
@@ -112,7 +113,8 @@ function renderOrderIntelligence(r){
  $("oiCount").textContent=r.levels?String(r.levels.length):"—";
  $("oiLevels").textContent=r.levels&&r.levels.length?r.levels.map(x=>x.price.toFixed(2)+" · "+x.side+" · "+x.touches+" tests · "+x.rejections+" rejection candles").join(" | "):"No repeated price zone found in the recent 5M sample.";
 }
-\nfunction renderStrategy(r){
+
+function renderStrategy(r){
  const f=v=>Number.isFinite(v)?v.toFixed(2):"—";
  $("signal").textContent=r.verdict==="WAIT"?"🟡 WAIT — NO VALIDATED SETUP":r.verdict+" — OP ROYAL SETUP";
  $("strategyReason").textContent=r.reason||"No confirmation.";
@@ -178,7 +180,8 @@ async function loadMarket(){
    return;
   }
   frames["30min"]=window.OPRoyalStrategy.aggregateThirtyMinute(frames["15min"]);
-  renderOrderIntelligence(window.OPRoyalStrategy.analyzeOrderIntelligence(frames));\n  const alertEvents=window.OPRoyalStrategy.scanNotifications({frames});
+  renderOrderIntelligence(window.OPRoyalStrategy.analyzeOrderIntelligence(frames));
+  const alertEvents=window.OPRoyalStrategy.scanNotifications({frames});
   alertEvents.forEach(event=>notifyStage(event.key,event.title,event.body));
   const result=window.OPRoyalStrategy.analyze({frames});
   $("price").textContent=last.close.toFixed(2);
